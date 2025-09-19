@@ -1,4 +1,9 @@
+/* =========================
+   FIFA Esports 2025 Theme
+   Responsive styles.css
+   ========================= */
 
+/* Reset */
 * {
   margin: 0;
   padding: 0;
@@ -14,11 +19,15 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 20px;         /* space around form */
+  overflow-y: auto;      /* allow scroll if screen is small */
+  position: relative;
 }
 
 /* Form Container */
 .form-container {
-  width: 420px;
+  width: 100%;
+  max-width: 420px;      /* limit width on large screens */
   padding: 25px 30px;
   background: #12141a;
   border: 2px solid #00ff88;
@@ -26,6 +35,8 @@ body {
   box-shadow: 0 0 20px rgba(0, 255, 136, 0.4),
               0 0 40px rgba(0, 200, 255, 0.2);
   text-align: center;
+  margin: auto;
+  position: relative;
 }
 
 /* Title */
@@ -98,7 +109,7 @@ a:hover {
   text-decoration: underline;
 }
 
-
+/* Extra Decoration */
 .form-container::before {
   content: "⚽";
   font-size: 80px;
@@ -108,27 +119,30 @@ a:hover {
   opacity: 0.1;
   transform: rotate(-15deg);
 }
+
 /* Logo styling */
 .fifa-logo {
-  width: 120px;          /* Adjust size */
-  height: auto;          /* Keep proportions */
-  margin-bottom: 15px;   /* Space below the image */
-  border-radius: 10px;   /* Rounded edges */
-  box-shadow: 0 0 15px rgba(0, 255, 136, 0.6); /* Glow effect */
+  width: 120px;
+  height: auto;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
 }
 
 /* Popup Modal */
 .popup {
-  display: none; /* hidden by default */
+  display: none;
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.7); /* dark overlay */
+  background: rgba(0, 0, 0, 0.7);
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  opacity: 1;
+  transition: opacity 0.5s ease;
 }
 
 .popup-content {
@@ -175,4 +189,51 @@ a:hover {
 @keyframes popupFade {
   from { opacity: 0; transform: scale(0.8); }
   to   { opacity: 1; transform: scale(1); }
+}
+
+/* Register link below login form */
+.register-link {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #ccc;
+}
+
+.register-link a {
+  color: #00c8ff;
+  font-weight: bold;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.register-link a:hover {
+  color: #00ff88;
+  text-decoration: underline;
+}
+
+/* Responsive adjustments */
+@media (max-height: 600px) {
+  body {
+    align-items: flex-start;   /* push form up on short screens */
+  }
+  .form-container {
+    margin-top: 30px;
+    margin-bottom: 30px;
+  }
+}
+
+@media (max-width: 500px) {
+  .form-container {
+    padding: 20px;
+    max-width: 95%;           /* form takes full width on small devices */
+  }
+  .form-container h2 {
+    font-size: 20px;
+  }
+  .form-container input,
+  .form-container textarea {
+    font-size: 13px;
+  }
+  .popup-content {
+    width: 90%;
+  }
 }

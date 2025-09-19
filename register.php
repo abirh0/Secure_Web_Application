@@ -24,6 +24,9 @@
             
             <input type="submit" value="Register">
         </form>
+                    <p class="register-link">
+        Already have an account? <a href="login.php">Login</a>
+    </p>
     </div>
 </body>
 </html>

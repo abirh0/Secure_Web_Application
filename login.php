@@ -1,0 +1,100 @@
+<?php session_start(); ?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FIFA Esports 2025 - Login</title>
+    <link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+    <div class="form-container">
+        <img src="images/logo.jpg" alt="FIFA Esports 2025" class="fifa-logo">
+        <h2>Login to FIFA Esports 2025</h2>
+        <form method="POST" action="login.php">
+            <label>Username:</label>
+            <input type="text" name="username" required>
+            
+            <label>Password:</label>
+            <input type="password" name="password" required>
+            
+            <input type="submit" value="Login">
+        </form>
+            <p class="register-link">
+        No account? <a href="register.php">Please Register</a>
+    </p>
+    </div>
+</body>
+</html>
+
+<?php
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    require '/var/secure/pepper.php';
+    $conn = new mysqli("localhost", "root", "auntor123", "Kit214-a1-abirh0");
+
+    if ($conn->connect_error) { die("Connection failed: " . $conn->connect_error); }
+
+    $username = trim($_POST["username"]);
+    $password = $_POST["password"];
+
+    // Fetch user data
+    $stmt = $conn->prepare("SELECT password_hash, salt FROM users WHERE username = ?");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $stmt->store_result();
+
+    if ($stmt->num_rows > 0) {
+        $stmt->bind_result($password_hash, $salt);
+        $stmt->fetch();
+
+        // Rebuild hashed password
+        $pwd_peppered = hash_hmac("sha256", $password, GLOBAL_PEPPER);
+        $pwd_salted = $salt . $pwd_peppered;
+
+        if (password_verify($pwd_salted, $password_hash)) {
+            $_SESSION["username"] = $username;
+            header("Location: secure_home.php");
+            exit();
+        } else {
+            // Wrong password popup
+            echo "
+            <div id='popup' class='popup'>
+                <div class='popup-content'>
+                    <h3>❌ Login Failed!</h3>
+                    <p>Incorrect password. Please try again.</p>
+                </div>
+            </div>
+            <script>
+                document.getElementById('popup').style.display = 'flex';
+                setTimeout(function() {
+                    document.getElementById('popup').style.opacity = '0';
+                    setTimeout(function(){
+                        document.getElementById('popup').style.display = 'none';
+                    }, 500);
+                }, 3000);
+            </script>
+            ";
+        }
+    } else {
+        // Username not found popup
+        echo "
+        <div id='popup' class='popup'>
+            <div class='popup-content'>
+                <h3>❌ Login Failed!</h3>
+                <p>Username not found. Please register first.</p>
+            </div>
+        </div>
+        <script>
+            document.getElementById('popup').style.display = 'flex';
+            setTimeout(function() {
+                document.getElementById('popup').style.opacity = '0';
+                setTimeout(function(){
+                    document.getElementById('popup').style.display = 'none';
+                }, 500);
+            }, 3000);
+        </script>
+        ";
+    }
+
+    $stmt->close();
+    $conn->close();
+}
+?>
