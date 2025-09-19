@@ -60,10 +60,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->bind_param("sssss", $username, $password_hash, $salt, $final_data, $word_choice);
 
     if ($stmt->execute()) {
-        echo "<p style='color:lime;'>Registration successful! <a href='login.php'>Login here</a></p>";
-    } else {
-        echo "<p style='color:red;'>Error: " . $stmt->error . "</p>";
-    }
+    echo "
+    <div id='popup' class='popup'>
+        <div class='popup-content'>
+            <h3>✅ Registration Successful!</h3>
+            <p>Your account has been created.</p>
+            <a href='login.php' class='popup-btn'>Go to Login</a>
+        </div>
+    </div>
+    <script>
+        document.getElementById('popup').style.display = 'flex';
+    </script>
+    ";
+} else {
+    echo "<p style='color:red;'>Error: " . $stmt->error . "</p>";
+}
+
 
     $stmt->close();
     $conn->close();
