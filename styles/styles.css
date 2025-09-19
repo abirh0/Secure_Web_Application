@@ -1,6 +1,6 @@
 /* =========================
    FIFA Esports 2025 Theme
-   Responsive styles.css
+   Final Responsive styles.css
    ========================= */
 
 /* Reset */
@@ -18,16 +18,16 @@ body {
   min-height: 100vh;
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 20px;         /* space around form */
-  overflow-y: auto;      /* allow scroll if screen is small */
+  align-items: flex-start;  /* start at top instead of center */
+  padding: 40px 20px;       /* top & bottom padding */
+  overflow-y: auto;         /* allow scroll on small screens */
   position: relative;
 }
 
 /* Form Container */
 .form-container {
   width: 100%;
-  max-width: 420px;      /* limit width on large screens */
+  max-width: 420px;
   padding: 25px 30px;
   background: #12141a;
   border: 2px solid #00ff88;
@@ -35,7 +35,7 @@ body {
   box-shadow: 0 0 20px rgba(0, 255, 136, 0.4),
               0 0 40px rgba(0, 200, 255, 0.2);
   text-align: center;
-  margin: auto;
+  margin: 0 auto 60px auto;   /* space at bottom so border never cuts off */
   position: relative;
 }
 
@@ -109,16 +109,7 @@ a:hover {
   text-decoration: underline;
 }
 
-/* Extra Decoration */
-.form-container::before {
-  content: "⚽";
-  font-size: 80px;
-  position: absolute;
-  top: -40px;
-  right: -40px;
-  opacity: 0.1;
-  transform: rotate(-15deg);
-}
+
 
 /* Logo styling */
 .fifa-logo {
@@ -213,7 +204,7 @@ a:hover {
 /* Responsive adjustments */
 @media (max-height: 600px) {
   body {
-    align-items: flex-start;   /* push form up on short screens */
+    align-items: flex-start;   /* push form up if screen is very short */
   }
   .form-container {
     margin-top: 30px;
@@ -224,7 +215,7 @@ a:hover {
 @media (max-width: 500px) {
   .form-container {
     padding: 20px;
-    max-width: 95%;           /* form takes full width on small devices */
+    max-width: 95%;           /* nearly full width on small devices */
   }
   .form-container h2 {
     font-size: 20px;
