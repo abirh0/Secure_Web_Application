@@ -108,3 +108,12 @@ a:hover {
   opacity: 0.1;
   transform: rotate(-15deg);
 }
+/* Logo styling */
+.fifa-logo {
+  width: 120px;          /* Adjust size */
+  height: auto;          /* Keep proportions */
+  margin-bottom: 15px;   /* Space below the image */
+  border-radius: 10px;   /* Rounded edges */
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.6); /* Glow effect */
+}
+

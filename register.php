@@ -7,6 +7,7 @@
 </head>
 <body>
     <div class="form-container">
+        <img src="images/logo.jpg" alt="FIFA Esports 2025" class="fifa-logo">
         <h2>Register for FIFA Esports 2025</h2>
         <form method="POST" action="register.php">
             <label>Username:</label>
