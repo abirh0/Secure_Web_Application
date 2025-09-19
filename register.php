@@ -3,12 +3,7 @@
 <html>
 <head>
     <title>FIFA Esports 2025 - Registration</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #1d1f27; color: #f5f5f5; }
-        .form-container { width: 400px; margin: 50px auto; padding: 20px; background: #2b2e3d; border-radius: 10px; }
-        input, textarea { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: none; }
-        input[type="submit"] { background: #00aaff; color: white; cursor: pointer; }
-    </style>
+    <link rel="stylesheet" href="styles/styles.css">
 </head>
 <body>
     <div class="form-container">
