@@ -79,7 +79,7 @@ try {
 
         <p style="margin-top:20px;">
             <a href="logout.php">Logout</a> |
-            <a href="access_logs.php">Access Logs</a>
+            <a href="access_logs/access_logs.php">Access Logs</a>
         </p>
     </div>
 </body>
