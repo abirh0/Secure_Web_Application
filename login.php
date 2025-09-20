@@ -19,19 +19,19 @@
             
             <input type="submit" value="Login">
         </form>
-            <p class="register-link">
-        No account? <a href="register.php">Please Register</a>
-    </p>
+        <p class="register-link">
+            No account? <a href="register.php">Please Register</a>
+        </p>
     </div>
 </body>
 </html>
 
 <?php
 require '/var/secure/config.php';
+require 'includes/logger.php';
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
     $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-
     if ($conn->connect_error) { die("Connection failed: " . $conn->connect_error); }
 
     $username = trim($_POST["username"]);
@@ -53,14 +53,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         if (password_verify($pwd_salted, $password_hash)) {
             $_SESSION["username"] = $username;
+
+            
+            log_access($_SERVER['REQUEST_URI'], 1);
+
             header("Location: home.php");
             exit();
         } else {
-            // Wrong password popup
+            // wrong password
+            log_access($_SERVER['REQUEST_URI'], 0);
+
             echo "
             <div id='popup' class='popup'>
                 <div class='popup-content'>
-                    <h3>❌ Login Failed!</h3>
+                    <h3>Login Failed!</h3>
                     <p>Incorrect password. Please try again.</p>
                 </div>
             </div>
@@ -72,15 +78,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         document.getElementById('popup').style.display = 'none';
                     }, 500);
                 }, 3000);
-            </script>
-            ";
+            </script>";
         }
     } else {
-        // Username not found popup
+        //username not found
+        log_access($_SERVER['REQUEST_URI'], 0);
+
         echo "
         <div id='popup' class='popup'>
             <div class='popup-content'>
-                <h3>❌ Login Failed!</h3>
+                <h3>Login Failed!</h3>
                 <p>Username not found. Please register first.</p>
             </div>
         </div>
@@ -92,8 +99,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     document.getElementById('popup').style.display = 'none';
                 }, 500);
             }, 3000);
-        </script>
-        ";
+        </script>";
     }
 
     $stmt->close();
