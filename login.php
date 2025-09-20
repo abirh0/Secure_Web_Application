@@ -51,7 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         if (password_verify($pwd_salted, $password_hash)) {
             $_SESSION["username"] = $username;
-            header("Location: secure_home.php");
+            header("Location: home.php");
             exit();
         } else {
             // Wrong password popup
