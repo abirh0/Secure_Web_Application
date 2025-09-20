@@ -34,7 +34,7 @@ try {
     $response = $client->request('GET', 'https://wordsapiv1.p.rapidapi.com/words/' . $word_choice . '/synonyms', [
         'headers' => [
             'x-rapidapi-host' => 'wordsapiv1.p.rapidapi.com',
-            'x-rapidapi-key' => '726d19adacmsh5f56dc3ceb63fb9p1badfdjsn38479bc9b5d5' 
+            'x-rapidapi-key' => '726d19adacmsh5f56dc3ceb63fb9p1badfdjsn38479bc9b5d5'
         ]
     ]);
     $apiData = json_decode($response->getBody(), true);
@@ -42,6 +42,7 @@ try {
 } catch (Exception $e) {
     $synonyms = ["Error fetching synonyms"];
 }
+
 ?>
 
 <!DOCTYPE html>
