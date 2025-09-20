@@ -19,7 +19,7 @@
             <label>Favourite FIFA Players/Teams:</label>
             <textarea name="custom_data" required></textarea>
             
-            <label>A word that describes you (for API):</label>
+            <label>A word that describes you:</label>
             <input type="text" name="word_choice" required>
             
             <input type="submit" value="Register">
