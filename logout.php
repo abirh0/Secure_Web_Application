@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-// If user is not logged in, just send them back to login
+// If user is not logged in, back to login
 if (!isset($_SESSION["username"])) {
     header("Location: login.php");
     exit();
@@ -33,7 +33,7 @@ session_destroy();
             document.getElementById('popup').style.opacity = '0';
             setTimeout(function() {
                 window.location.href = 'login.php';
-            }, 500); // wait for fade before redirect
+            }, 500); 
         }, 3000); // 3s visible
     </script>
 </body>

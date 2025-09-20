@@ -1,15 +1,16 @@
+
 <?php
+
 session_start();
 if (!isset($_SESSION["username"])) {
     header("Location: login.php");
     exit();
 }
-
-require '/var/secure/pepper.php'; 
+require '/var/secure/config.php';
 require 'vendor/autoload.php'; 
 use GuzzleHttp\Client;
 
-$conn = new mysqli("localhost", "root", "auntor123", "Kit214-a1-abirh0");
+$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 if ($conn->connect_error) { die("Connection failed: " . $conn->connect_error); }
 
 $username = $_SESSION["username"];
@@ -34,7 +35,7 @@ try {
     $response = $client->request('GET', 'https://wordsapiv1.p.rapidapi.com/words/' . $word_choice . '/synonyms', [
         'headers' => [
             'x-rapidapi-host' => 'wordsapiv1.p.rapidapi.com',
-            'x-rapidapi-key' => '726d19adacmsh5f56dc3ceb63fb9p1badfdjsn38479bc9b5d5'
+            'X-RapidAPI-Key' => RAPIDAPI_KEY
         ]
     ]);
     $apiData = json_decode($response->getBody(), true);

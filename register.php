@@ -1,4 +1,5 @@
 <?php session_start(); ?>
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -32,9 +33,10 @@
 </html>
 
 <?php
+require '/var/secure/config.php';
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    require '/var/secure/pepper.php'; // GLOBAL_PEPPER
-    $conn = new mysqli("localhost", "root", "auntor123", "Kit214-a1-abirh0");
+    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+
 
     if ($conn->connect_error) { die("Connection failed: " . $conn->connect_error); }
 
