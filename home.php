@@ -2,20 +2,29 @@
 <?php
 
 session_start();
-if (!isset($_SESSION["username"])) {
-    header("Location: login.php");
-    exit();
-}
+
 require '/var/secure/config.php';
-require 'vendor/autoload.php'; 
+require 'vendor/autoload.php';
+require 'logger.php'; 
+
 use GuzzleHttp\Client;
 
-$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-if ($conn->connect_error) { die("Connection failed: " . $conn->connect_error); }
+// Check login
+if (!isset($_SESSION["username"])) {
+    header("HTTP/1.0 403 Forbidden");
+    log_access($_SERVER['REQUEST_URI'], 0); // denied
+    exit("403 Forbidden");
+}
+
+// allowed
+log_access($_SERVER['REQUEST_URI'], 1);
 
 $username = $_SESSION["username"];
 
 // Fetch user data
+$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+if ($conn->connect_error) { die("Connection failed: " . $conn->connect_error); }
+
 $stmt = $conn->prepare("SELECT custom_data, word_choice FROM users WHERE username = ?");
 $stmt->bind_param("s", $username);
 $stmt->execute();
