@@ -28,7 +28,7 @@
 
 <?php
 require '/var/secure/config.php';
-require 'includes/logger.php';
+require 'logger.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);

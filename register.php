@@ -25,19 +25,19 @@
             
             <input type="submit" value="Register">
         </form>
-                    <p class="register-link">
-        Already have an account? <a href="login.php">Login</a>
-    </p>
+        <p class="register-link">
+            Already have an account? <a href="login.php">Login</a>
+        </p>
     </div>
 </body>
 </html>
 
 <?php
 require '/var/secure/config.php';
+require 'logger.php'; // 
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-
-
     if ($conn->connect_error) { die("Connection failed: " . $conn->connect_error); }
 
     // Collect inputs
@@ -65,22 +65,44 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->bind_param("sssss", $username, $password_hash, $salt, $final_data, $word_choice);
 
     if ($stmt->execute()) {
-    echo "
-    <div id='popup' class='popup'>
-        <div class='popup-content'>
-            <h3>✅ Registration Successful!</h3>
-            <p>Your account has been created.</p>
-            <a href='login.php' class='popup-btn'>Go to Login</a>
-        </div>
-    </div>
-    <script>
-        document.getElementById('popup').style.display = 'flex';
-    </script>
-    ";
-} else {
-    echo "<p style='color:red;'>Error: " . $stmt->error . "</p>";
-}
+        // Log successful registration
+        log_access($_SERVER['REQUEST_URI'], 1);
 
+        echo "
+        <div id='popup' class='popup'>
+            <div class='popup-content'>
+                <h3>✅ Registration Successful!</h3>
+                <p>Your account has been created.</p>
+                <a href='login.php' class='popup-btn'>Go to Login</a>
+            </div>
+        </div>
+        <script>
+            document.getElementById('popup').style.display = 'flex';
+            setTimeout(function() {
+                window.location.href = 'login.php';
+            }, 3000);
+        </script>";
+    } else {
+        //Log failed registration
+        log_access($_SERVER['REQUEST_URI'], 0);
+
+        echo "
+        <div id='popup' class='popup'>
+            <div class='popup-content'>
+                <h3>❌ Registration Failed!</h3>
+                <p>Error: " . htmlspecialchars($stmt->error) . "</p>
+            </div>
+        </div>
+        <script>
+            document.getElementById('popup').style.display = 'flex';
+            setTimeout(function() {
+                document.getElementById('popup').style.opacity = '0';
+                setTimeout(function(){
+                    document.getElementById('popup').style.display = 'none';
+                }, 500);
+            }, 3000);
+        </script>";
+    }
 
     $stmt->close();
     $conn->close();

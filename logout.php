@@ -1,4 +1,6 @@
 <?php
+require '/var/secure/config.php';
+require 'logger.php'; // 
 session_start();
 
 // If user is not logged in, back to login
@@ -6,6 +8,9 @@ if (!isset($_SESSION["username"])) {
     header("Location: login.php");
     exit();
 }
+
+// Logging successful logout before destroying session
+log_access($_SERVER['REQUEST_URI'], 1);
 
 // Destroy session
 session_unset();
