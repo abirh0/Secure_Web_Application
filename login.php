@@ -1,4 +1,11 @@
-<?php session_start(); ?>
+<?php
+// Secure session setup 
+ini_set('session.cookie_httponly', 1);
+ini_set('session.cookie_secure', 1); 
+ini_set('session.use_strict_mode', 1);
+
+session_start();
+?>
 
 <!DOCTYPE html>
 <html>
@@ -52,21 +59,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $pwd_salted = $salt . $pwd_peppered;
 
         if (password_verify($pwd_salted, $password_hash)) {
+            // Session security: regenerate ID to prevent fixation
+            session_regenerate_id(true);
+
             $_SESSION["username"] = $username;
 
-            
+            // log successful login
             log_access($_SERVER['REQUEST_URI'], 1);
 
             header("Location: home.php");
             exit();
         } else {
-            // wrong password
+            // Wrong password
             log_access($_SERVER['REQUEST_URI'], 0);
 
             echo "
             <div id='popup' class='popup'>
                 <div class='popup-content'>
-                    <h3>Login Failed!</h3>
+                    <h3>❌ Login Failed!</h3>
                     <p>Incorrect password. Please try again.</p>
                 </div>
             </div>
@@ -81,13 +91,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </script>";
         }
     } else {
-        //username not found
+        // Username not found
         log_access($_SERVER['REQUEST_URI'], 0);
 
         echo "
         <div id='popup' class='popup'>
             <div class='popup-content'>
-                <h3>Login Failed!</h3>
+                <h3>❌ Login Failed!</h3>
                 <p>Username not found. Please register first.</p>
             </div>
         </div>
