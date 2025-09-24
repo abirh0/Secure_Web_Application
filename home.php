@@ -78,8 +78,10 @@ try {
         </ul>
 
         <p style="margin-top:20px;">
-            <a href="logout.php">Logout</a> |
-            <a href="access_logs/access_logs.php">Access Logs</a>
+            
+            <a href="access_logs/access_logs.php">Access Logs</a> |
+              <a href="api_demo.php">API Demo Page</a> |
+             <a href="logout.php">Logout</a>
         </p>
     </div>
 </body>
