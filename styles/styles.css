@@ -359,3 +359,12 @@ a:hover {
   transform: scale(1.05);
 }
 
+/* Error popup variant */
+.error-popup {
+  border: 2px solid #ff4444;
+  box-shadow: 0 0 20px rgba(255, 68, 68, 0.6);
+}
+
+.error-popup h3 {
+  color: #ff4444;
+}

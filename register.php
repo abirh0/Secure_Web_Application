@@ -5,6 +5,7 @@
 <head>
     <title>FIFA Esports 2025 - Registration</title>
     <link rel="stylesheet" href="styles/styles.css">
+    <script src="scripts/validation.js" defer></script> <!-- Client-side validation -->
 </head>
 <body>
     <div class="form-container">
@@ -34,7 +35,7 @@
 
 <?php
 require '/var/secure/config.php';
-require 'logger.php'; // 
+require 'logger.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
@@ -43,13 +44,62 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Collect inputs
     $username = trim($_POST["username"]);
     $password = $_POST["password"];
-    $custom_data = $_POST["custom_data"];
+    $custom_data = trim($_POST["custom_data"]);
     $word_choice = trim($_POST["word_choice"]);
 
-    // Generate random salt
-    $salt = bin2hex(random_bytes(16));
+    // ========================
+    // SERVER-SIDE VALIDATION
+    // ========================
+    $errors = [];
 
-    // Hash password with salt + pepper
+    if (empty($username) || !preg_match('/^[a-zA-Z0-9_]{3,20}$/', $username)) {
+        $errors[] = "Invalid username. Must be 3–20 letters, numbers, or underscores.";
+    }
+
+    if (empty($password) || strlen($password) < 8 || 
+        !preg_match('/[A-Za-z]/', $password) || 
+        !preg_match('/[0-9]/', $password)) {
+        $errors[] = "Password must be at least 8 characters and contain both letters and numbers.";
+    }
+
+    if (empty($custom_data)) {
+        $errors[] = "Please enter your FIFA favourites.";
+    }
+
+    if (empty($word_choice) || !preg_match('/^[a-zA-Z]+$/', $word_choice)) {
+        $errors[] = "Word choice must be a single word (letters only).";
+    }
+
+    // If there are validation errors
+    if (!empty($errors)) {
+        log_access($_SERVER['REQUEST_URI'], 0);
+        echo "
+        <div id='popup' class='popup' style='display:flex;'>
+            <div class='popup-content error-popup'>
+                <h3>❌ Registration Failed!</h3>
+                <ul style='text-align:left;'>";
+        foreach ($errors as $err) {
+            echo "<li>" . htmlspecialchars($err) . "</li>";
+        }
+        echo "</ul>
+            </div>
+        </div>
+        <script>
+            setTimeout(function() {
+                document.getElementById('popup').style.opacity = '0';
+                setTimeout(function(){
+                    document.getElementById('popup').style.display = 'none';
+                }, 500);
+            }, 4000);
+        </script>";
+        exit();
+    }
+
+    // ========================
+    // SECURE STORAGE
+    // ========================
+
+    $salt = bin2hex(random_bytes(16));
     $pwd_peppered = hash_hmac("sha256", $password, GLOBAL_PEPPER);
     $pwd_salted = $salt . $pwd_peppered;
     $password_hash = password_hash($pwd_salted, PASSWORD_BCRYPT);
@@ -60,16 +110,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $encrypted_data = openssl_encrypt($custom_data, "AES-256-CBC", $encryption_key, 0, $iv);
     $final_data = base64_encode($encrypted_data . "::" . $iv . "::" . $encryption_key);
 
-    // Insert into DB
     $stmt = $conn->prepare("INSERT INTO users (username, password_hash, salt, custom_data, word_choice) VALUES (?, ?, ?, ?, ?)");
     $stmt->bind_param("sssss", $username, $password_hash, $salt, $final_data, $word_choice);
 
     if ($stmt->execute()) {
-        // Log successful registration
         log_access($_SERVER['REQUEST_URI'], 1);
-
         echo "
-        <div id='popup' class='popup'>
+        <div id='popup' class='popup' style='display:flex;'>
             <div class='popup-content'>
                 <h3>✅ Registration Successful!</h3>
                 <p>Your account has been created.</p>
@@ -77,30 +124,26 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
         </div>
         <script>
-            document.getElementById('popup').style.display = 'flex';
             setTimeout(function() {
                 window.location.href = 'login.php';
             }, 3000);
         </script>";
     } else {
-        //Log failed registration
         log_access($_SERVER['REQUEST_URI'], 0);
-
         echo "
-        <div id='popup' class='popup'>
-            <div class='popup-content'>
+        <div id='popup' class='popup' style='display:flex;'>
+            <div class='popup-content error-popup'>
                 <h3>❌ Registration Failed!</h3>
                 <p>Error: " . htmlspecialchars($stmt->error) . "</p>
             </div>
         </div>
         <script>
-            document.getElementById('popup').style.display = 'flex';
             setTimeout(function() {
                 document.getElementById('popup').style.opacity = '0';
                 setTimeout(function(){
                     document.getElementById('popup').style.display = 'none';
                 }, 500);
-            }, 3000);
+            }, 4000);
         </script>";
     }
 
