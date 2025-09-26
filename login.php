@@ -1,5 +1,7 @@
 <?php
-// Secure session setup 
+// ============================
+// Secure Session Setup
+// ============================
 ini_set('session.cookie_httponly', 1);
 ini_set('session.cookie_secure', 1); 
 ini_set('session.use_strict_mode', 1);
@@ -44,14 +46,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = trim($_POST["username"]);
     $password = $_POST["password"];
 
-    // Fetch user data
-    $stmt = $conn->prepare("SELECT password_hash, salt FROM users WHERE username = ?");
+    // Fetch user data including 2FA secret
+    $stmt = $conn->prepare("SELECT password_hash, salt, twofa_secret FROM users WHERE username = ?");
     $stmt->bind_param("s", $username);
     $stmt->execute();
     $stmt->store_result();
 
     if ($stmt->num_rows > 0) {
-        $stmt->bind_result($password_hash, $salt);
+        $stmt->bind_result($password_hash, $salt, $twofa_secret);
         $stmt->fetch();
 
         // Rebuild hashed password
@@ -59,20 +61,26 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $pwd_salted = $salt . $pwd_peppered;
 
         if (password_verify($pwd_salted, $password_hash)) {
-            // Session security: regenerate ID to prevent fixation
+            // Prevent session fixation
             session_regenerate_id(true);
-
             $_SESSION["username"] = $username;
 
-            // log successful login
+            // log successful login (pre-2FA if enabled)
             log_access($_SERVER['REQUEST_URI'], 1);
 
-            header("Location: home.php");
-            exit();
+            if (!empty($twofa_secret)) {
+                // User has 2FA enabled → go to verification step
+                $_SESSION["2fa_pending"] = true;
+                header("Location: verify_2fa.php");
+                exit();
+            } else {
+                // No 2FA, go straight to home
+                header("Location: home.php");
+                exit();
+            }
         } else {
             // Wrong password
             log_access($_SERVER['REQUEST_URI'], 0);
-
             echo "
             <div id='popup' class='popup'>
                 <div class='popup-content'>
@@ -93,7 +101,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
         // Username not found
         log_access($_SERVER['REQUEST_URI'], 0);
-
         echo "
         <div id='popup' class='popup'>
             <div class='popup-content'>
