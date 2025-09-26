@@ -368,3 +368,17 @@ a:hover {
 .error-popup h3 {
   color: #ff4444;
 }
+
+/* Special Logout Button */
+.logout-link {
+  color: #ff4444;
+  font-weight: bold;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.logout-link:hover {
+  color: #ff7777;
+  text-decoration: underline;
+}
+
