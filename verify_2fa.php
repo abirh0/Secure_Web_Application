@@ -5,54 +5,56 @@ require 'vendor/autoload.php';
 
 use OTPHP\TOTP;
 
-if (!isset($_SESSION['pending_user'])) {
+if (!isset($_SESSION['username']) || !isset($_SESSION['2fa_pending'])) {
     header("Location: login.php");
     exit();
 }
 
-$username = $_SESSION['pending_user'];
-
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-$stmt = $conn->prepare("SELECT twofa_secret, recovery_codes FROM users WHERE username=?");
-$stmt->bind_param("s", $username);
+$stmt = $conn->prepare("SELECT twofa_secret FROM users WHERE username=?");
+$stmt->bind_param("s", $_SESSION['username']);
 $stmt->execute();
-$stmt->bind_result($enc_secret, $recovery_codes);
+$stmt->bind_result($twofa_secret);
 $stmt->fetch();
 $stmt->close();
+$conn->close();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $code = trim($_POST['code']);
-    $secret = openssl_decrypt(base64_decode($enc_secret), "AES-256-CBC", GLOBAL_PEPPER, 0, str_repeat("0", 16));
-    $totp = TOTP::create($secret);
-
-    $codes = json_decode($recovery_codes, true);
+    $totp = TOTP::create($twofa_secret);
 
     if ($totp->verify($code)) {
-        $_SESSION['username'] = $username;
-        unset($_SESSION['pending_user']);
-        header("Location: home.php");
-        exit();
-    } elseif (in_array($code, $codes)) {
-        $_SESSION['username'] = $username;
-        unset($_SESSION['pending_user']);
-        // Remove used recovery code
-        $codes = array_diff($codes, [$code]);
-        $new_codes = json_encode(array_values($codes));
-        $stmt = $conn->prepare("UPDATE users SET recovery_codes=? WHERE username=?");
-        $stmt->bind_param("ss", $new_codes, $username);
-        $stmt->execute();
-        $stmt->close();
-
+        unset($_SESSION['2fa_pending']);
+        $_SESSION['2fa_verified'] = true;
         header("Location: home.php");
         exit();
     } else {
-        echo "<p style='color:red;'>Invalid code.</p>";
+        $error = "Invalid 2FA code. Please try again.";
     }
 }
 ?>
-
-<form method="POST">
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify 2FA</title>
+    <link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+<div class="form-container">
     <h2>Two-Factor Authentication</h2>
-    <input type="text" name="code" placeholder="Enter 6-digit code or recovery code" required>
-    <input type="submit" value="Verify">
-</form>
+    <p>Please enter the 6-digit code from your Authenticator app.</p>
+    <form method="POST">
+        <input type="text" name="code" maxlength="6" required>
+        <input type="submit" value="Verify">
+    </form>
+    <?php if (!empty($error)): ?>
+        <div class="popup" style="display:flex;">
+            <div class="popup-content">
+                <h3>❌ Verification Failed</h3>
+                <p><?= htmlspecialchars($error) ?></p>
+            </div>
+        </div>
+    <?php endif; ?>
+</div>
+</body>
+</html>
