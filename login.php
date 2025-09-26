@@ -58,23 +58,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         // Rebuild hashed password
         $pwd_peppered = hash_hmac("sha256", $password, GLOBAL_PEPPER);
-        $pwd_salted = $salt . $pwd_peppered;
+        $pwd_salted   = $salt . $pwd_peppered;
 
         if (password_verify($pwd_salted, $password_hash)) {
             // Prevent session fixation
             session_regenerate_id(true);
-            $_SESSION["username"] = $username;
 
-            // log successful login (pre-2FA if enabled)
+            // log successful login attempt
             log_access($_SERVER['REQUEST_URI'], 1);
 
             if (!empty($twofa_secret)) {
-                // User has 2FA enabled → go to verification step
-                $_SESSION["2fa_pending"] = true;
+                // Step 1 passed → require 2FA verification
+                $_SESSION["pending_user"] = $username;
                 header("Location: verify_2fa.php");
                 exit();
             } else {
-                // No 2FA, go straight to home
+                // No 2FA → normal login
+                $_SESSION["username"] = $username;
                 header("Location: home.php");
                 exit();
             }
