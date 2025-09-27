@@ -382,3 +382,33 @@ a:hover {
   text-decoration: underline;
 }
 
+
+/* Secret key box for manual 2FA entry */
+.secret-box {
+  background: #1c1f26;
+  color: #00ff88;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #00c8ff;
+  margin: 10px auto 15px auto;
+  max-width: 95%;
+  word-wrap: break-word;     
+  overflow-wrap: anywhere;   
+  white-space: pre-wrap;     /* 👈 forces wrapping */
+  font-family: monospace;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+
+.qr-code {
+  display: block;
+  margin: 15px auto;
+  width: 200px;
+  height: 200px;
+  border: 2px solid #00ff88;
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(0, 200, 255, 0.5);
+}
+

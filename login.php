@@ -3,7 +3,7 @@
 // Secure Session Setup
 // ============================
 ini_set('session.cookie_httponly', 1);
-ini_set('session.cookie_secure', 1); 
+ini_set('session.cookie_secure', 1);
 ini_set('session.use_strict_mode', 1);
 
 session_start();
@@ -64,17 +64,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             // Prevent session fixation
             session_regenerate_id(true);
 
-            // log successful login attempt
+            // log successful password check
             log_access($_SERVER['REQUEST_URI'], 1);
 
             if (!empty($twofa_secret)) {
-                // Step 1 passed → require 2FA verification
+                // 2FA required → go to verification page
                 $_SESSION["pending_user"] = $username;
-                header("Location: verify_2fa.php");
+                header("Location: verify_login_2fa.php");
                 exit();
             } else {
-                // No 2FA → normal login
+                // Normal login (no 2FA)
                 $_SESSION["username"] = $username;
+                $_SESSION["authenticated"] = true;
                 header("Location: home.php");
                 exit();
             }
@@ -83,7 +84,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             log_access($_SERVER['REQUEST_URI'], 0);
             echo "
             <div id='popup' class='popup'>
-                <div class='popup-content'>
+                <div class='popup-content error-popup'>
                     <h3>❌ Login Failed!</h3>
                     <p>Incorrect password. Please try again.</p>
                 </div>
@@ -103,7 +104,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         log_access($_SERVER['REQUEST_URI'], 0);
         echo "
         <div id='popup' class='popup'>
-            <div class='popup-content'>
+            <div class='popup-content error-popup'>
                 <h3>❌ Login Failed!</h3>
                 <p>Username not found. Please register first.</p>
             </div>
