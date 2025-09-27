@@ -1,9 +1,4 @@
-/* =========================
-   FIFA Esports 2025 Theme
-   Final Responsive styles.css
-   ========================= */
 
-/* Reset */
 * {
   margin: 0;
   padding: 0;
@@ -204,7 +199,7 @@ a:hover {
 /* Responsive adjustments */
 @media (max-height: 600px) {
   body {
-    align-items: flex-start;   /* push form up if screen is very short */
+    align-items: flex-start;  
   }
   .form-container {
     margin-top: 30px;
@@ -215,7 +210,7 @@ a:hover {
 @media (max-width: 500px) {
   .form-container {
     padding: 20px;
-    max-width: 95%;           /* nearly full width on small devices */
+    max-width: 95%;           
   }
   .form-container h2 {
     font-size: 20px;
@@ -369,20 +364,6 @@ a:hover {
   color: #ff4444;
 }
 
-/* Special Logout Button */
-.logout-link {
-  color: #ff4444;
-  font-weight: bold;
-  text-decoration: none;
-  transition: 0.3s;
-}
-
-.logout-link:hover {
-  color: #ff7777;
-  text-decoration: underline;
-}
-
-
 
 
 
@@ -397,12 +378,12 @@ a:hover {
 }
 
 
-/* Logout link styled as red button */
+/* Logout link */
 .logout-btn {
     background: #ff3b3b;
     color: #fff;
     font-weight: bold;
-    padding: 6px 14px;   /* slightly smaller than big popup buttons */
+    padding: 6px 14px;   
     border-radius: 6px;
     text-decoration: none;
     transition: background 0.3s ease, transform 0.2s ease;
@@ -412,4 +393,23 @@ a:hover {
     background: #e60000;
     transform: scale(1.05);
 }
+
+/* Disable 2FA button */
+input[type="submit"].disable-btn {
+    background: #ff3b3b !important;
+    color: #fff !important;
+    border: none !important;
+    padding: 8px 14px !important;  
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+    transition: background 0.3s ease !important;
+    display: inline-block !important;
+    text-align: center !important;
+}
+
+input[type="submit"].disable-btn:hover {
+    background: #e60000 !important;
+}
+
 
