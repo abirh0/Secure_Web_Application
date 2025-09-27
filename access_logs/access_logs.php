@@ -1,26 +1,17 @@
 <?php
 session_start();
-require_once __DIR__ . '/../logger.php';  // path to logger
-
-// Default: not allowed
-$allowed = 0;
-$user = "GUEST";
+require_once '/var/secure/config.php';   // constants only (NO session_start here)
+require_once __DIR__ . '/../logger.php'; // project root logger
 
 // Check if logged in
-if (isset($_SESSION['username'])) {
-    $allowed = 1;
-    $user = $_SESSION['username'];
-} else {
-    // Log unauthorized attempt before redirect
-    log_access($_SERVER['REQUEST_URI'], 0);
+if (!isset($_SESSION['username'])) {
+    log_access($_SERVER['REQUEST_URI'], 0); // unauthorized
     header("Location: ../login.php");
     exit();
 }
 
-// Log authorized access
-log_access($_SERVER['REQUEST_URI'], 1);
-
-// Continue with controller
+// Continue with controller (controller handles allowed log)
 require_once __DIR__ . '/controllers/AccessLogController.php';
+
 $controller = new AccessLogController();
 $controller->handleRequest();

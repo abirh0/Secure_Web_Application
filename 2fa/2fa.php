@@ -5,7 +5,7 @@ require '../vendor/autoload.php';
 
 
 require '../logger.php'; 
-
+session_start();
 if (!isset($_SESSION["username"])) {
     header("HTTP/1.0 403 Forbidden");
     log_access($_SERVER['REQUEST_URI'], 0); // denied
@@ -13,7 +13,7 @@ if (!isset($_SESSION["username"])) {
 }
 use OTPHP\TOTP;
 
-session_start();
+
 if (!isset($_SESSION['username'])) {
     header("Location: ../login.php");
     exit();

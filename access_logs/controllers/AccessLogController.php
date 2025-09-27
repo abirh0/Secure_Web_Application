@@ -1,13 +1,7 @@
 <?php
-require_once __DIR__ . '/../models/AccessLogModel.php';
-//require_once __DIR__ . '/../../logger.php';
-
 session_start();
-if (!isset($_SESSION['username'])) {
-    header("Location: ../../login.php");
-    exit();
-}
-
+require_once __DIR__ . '/../models/AccessLogModel.php';
+require_once __DIR__ . '/../../logger.php';
 
 class AccessLogController {
     private $model;
@@ -17,12 +11,17 @@ class AccessLogController {
     }
 
     public function handleRequest() {
-        session_start();
+        // Check login
         if (!isset($_SESSION['username'])) {
+            log_access($_SERVER['REQUEST_URI'], 0); // log denied
             header('Location: ../../login.php');
             exit();
         }
 
+        // Log allowed access
+        log_access($_SERVER['REQUEST_URI'], 1);
+
+        // Filtering + view handling
         $filter_ip = isset($_GET['ip']) ? $_GET['ip'] : '';
         $view = isset($_GET['view']) ? $_GET['view'] : 'table';
 

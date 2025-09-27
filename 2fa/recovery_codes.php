@@ -1,9 +1,4 @@
-<?php session_start(); require '../logger.php';
-if (!isset($_SESSION["username"])) {
-    header("HTTP/1.0 403 Forbidden");
-    log_access($_SERVER['REQUEST_URI'], 0); // denied
-    exit("403 Forbidden");
-} ?>
+<?php session_start(); ?>
 
 <!DOCTYPE html>
 <html>
