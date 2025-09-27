@@ -5,12 +5,12 @@ require 'vendor/autoload.php';
 use OTPHP\TOTP;
 
 session_start();
-if (!isset($_SESSION['pending_2fa_user'])) {
+if (!isset($_SESSION['pending_user'])) {
     header("Location: login.php");
     exit();
 }
 
-$username = $_SESSION['pending_2fa_user'];
+$username = $_SESSION['pending_user'];
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 if ($conn->connect_error) { die("DB connection failed: " . $conn->connect_error); }
 
@@ -23,17 +23,19 @@ $stmt->close();
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $code = trim($_POST['code']);
+
     $totp = TOTP::create($secret);
+    $totp->setLabel($username);
+    $totp->setIssuer("KIT214-514 Secure Login Program");
 
     if ($totp->verify($code)) {
-        // ✅ Login success
-        $_SESSION['authenticated'] = true;
+        unset($_SESSION['pending_user']);
         $_SESSION['username'] = $username;
-        unset($_SESSION['pending_2fa_user']);
+        $_SESSION['authenticated'] = true;
         header("Location: home.php");
         exit();
     } else {
-        $error = "❌ Invalid code. Please try again.";
+        $error = "❌ Invalid 2FA code.";
     }
 }
 ?>
@@ -41,18 +43,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Two-Factor Verification</title>
+    <title>Verify 2FA Login</title>
     <link rel="stylesheet" href="styles/styles.css">
 </head>
 <body>
 <div class="form-container">
-    <h2>TWO-FACTOR VERIFICATION</h2>
-    <form method="POST">
-        <label>Enter 6-digit code:</label>
+    <h2>Two-Factor Verification</h2>
+    <form method="POST" action="">
+        <label>Enter 6-digit code from your Authenticator app:</label>
         <input type="text" name="code" required pattern="[0-9]{6}">
         <input type="submit" value="Verify">
     </form>
-    <?php if (!empty($error)) echo "<p style='color:red;'>$error</p>"; ?>
+
+    <?php if (!empty($error)): ?>
+        <div class="popup" style="display:flex;">
+            <div class="popup-content error-popup">
+                <h3><?= htmlspecialchars($error) ?></h3>
+            </div>
+        </div>
+    <?php endif; ?>
 </div>
 </body>
 </html>
