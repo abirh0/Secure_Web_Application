@@ -22,9 +22,9 @@ $stmt->bind_result($stored_secret, $stored_codes);
 $stmt->fetch();
 $stmt->close();
 
-/* ======================================================
-   Disable 2FA
-====================================================== */
+// ---------------------
+// Disable 2FA
+// ---------------------
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['disable'])) {
     $stmt = $conn->prepare("UPDATE users SET twofa_secret=NULL, recovery_codes=NULL WHERE username=?");
     $stmt->bind_param("s", $username);
@@ -53,9 +53,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['disable'])) {
     exit();
 }
 
-/* ======================================================
-   Generate / Regenerate Recovery Codes
-====================================================== */
+// ---------------------
+// Generate New Recovery Codes
+// ---------------------
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     $newCodes = [];
     for ($i = 0; $i < 10; $i++) {
@@ -68,11 +68,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     $stmt->execute();
     $stmt->close();
 
-    // prepare downloadable file
-    $fileName = "recovery_" . $username . ".txt";
-    $filePath = __DIR__ . "/downloads/" . $fileName;
-    if (!is_dir(__DIR__ . "/downloads")) { mkdir(__DIR__ . "/downloads", 0755, true); }
-    file_put_contents($filePath, "Your FIFA Esports Recovery Codes:\n\n" . implode(PHP_EOL, $newCodes));
+    $_SESSION['recovery_codes'] = $newCodes; // for download
+
     ?>
     <!DOCTYPE html>
     <html>
@@ -89,7 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
                 <li><?= htmlspecialchars($c) ?></li>
             <?php endforeach; ?>
         </ul>
-        <a href="downloads/<?= htmlspecialchars($fileName) ?>" download class="download-btn">⬇ Download Codes</a>
+        <a href="download_codes.php" class="download-btn">⬇ Download Codes</a>
         <p style="margin-top:15px;"><a href="home.php" class="popup-btn">Back to Home</a></p>
     </div>
     </body>
@@ -98,10 +95,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     exit();
 }
 
-/* ======================================================
-   Already Enabled
-====================================================== */
+// ---------------------
+// Already Enabled
+// ---------------------
 if ($stored_secret) {
+    // Prepare recovery codes for download if available
+    if ($stored_codes) {
+        $_SESSION['recovery_codes'] = json_decode($stored_codes, true);
+    }
     ?>
     <!DOCTYPE html>
     <html>
@@ -113,6 +114,11 @@ if ($stored_secret) {
     <div class="form-container">
         <h2>🔒 2FA Already Enabled</h2>
         <p>Your account is protected with 2FA.</p>
+
+        <?php if (!empty($_SESSION['recovery_codes'])): ?>
+            <a href="download_codes.php" class="download-btn">⬇ Download Recovery Codes</a>
+        <?php endif; ?>
+
         <form method="POST" action="" style="margin-top:15px;">
             <input type="hidden" name="regen_codes" value="1">
             <input type="submit" value="Generate New Recovery Codes" class="popup-btn" style="margin-bottom:10px;">
@@ -129,9 +135,9 @@ if ($stored_secret) {
     exit();
 }
 
-/* ======================================================
-   Setup Flow (if 2FA not enabled yet)
-====================================================== */
+// ---------------------
+// Setup flow (first-time enable)
+// ---------------------
 $secret = $_SESSION['temp_2fa_secret'] ?? null;
 if (!$secret) {
     $totp = TOTP::create();
@@ -144,6 +150,7 @@ if (!$secret) {
 $otpauthUrl = "otpauth://totp/KIT214-514%20Secure%20Login%20Program:{$username}?secret={$secret}&issuer=KIT214-514%20Secure%20Login%20Program";
 $qrCodeUrl  = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode($otpauthUrl);
 
+// Verify input
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
     $code = trim($_POST['code']);
     $totp = TOTP::create($secret);
@@ -151,7 +158,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
     $totp->setIssuer("KIT214-514 Secure Login Program");
 
     if ($totp->verify($code)) {
-        // Save secret + recovery codes
+        // Generate recovery codes
         $newCodes = [];
         for ($i = 0; $i < 10; $i++) {
             $newCodes[] = bin2hex(random_bytes(4));
@@ -164,11 +171,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
         $stmt->close();
         unset($_SESSION['temp_2fa_secret']);
 
-        // downloadable file
-        $fileName = "recovery_" . $username . ".txt";
-        $filePath = __DIR__ . "/downloads/" . $fileName;
-        if (!is_dir(__DIR__ . "/downloads")) { mkdir(__DIR__ . "/downloads", 0755, true); }
-        file_put_contents($filePath, "Your FIFA Esports Recovery Codes:\n\n" . implode(PHP_EOL, $newCodes));
+        $_SESSION['recovery_codes'] = $newCodes;
+
         ?>
         <!DOCTYPE html>
         <html>
@@ -186,7 +190,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
                     <li><?= htmlspecialchars($c) ?></li>
                 <?php endforeach; ?>
             </ul>
-            <a href="downloads/<?= htmlspecialchars($fileName) ?>" download class="download-btn">⬇ Download Codes</a>
+            <a href="download_codes.php" class="download-btn">⬇ Download Codes</a>
             <p style="margin-top:15px;"><a href="home.php" class="popup-btn">Go to Home</a></p>
         </div>
         </body>
@@ -194,7 +198,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
         <?php
         exit();
     } else {
-        ?>
+        ?> 
         <!DOCTYPE html>
         <html>
         <head>
