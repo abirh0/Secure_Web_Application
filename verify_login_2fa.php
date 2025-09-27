@@ -56,11 +56,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </form>
 
     <?php if (!empty($error)): ?>
-        <div class="popup" style="display:flex;">
+        <div id="popup" class="popup" style="display:flex;">
             <div class="popup-content error-popup">
                 <h3><?= htmlspecialchars($error) ?></h3>
             </div>
         </div>
+        <script>
+            // Auto-hide popup after 3 seconds
+            setTimeout(function() {
+                document.getElementById('popup').style.opacity = '0';
+                setTimeout(function(){
+                    document.getElementById('popup').style.display = 'none';
+                }, 500);
+            }, 3000);
+        </script>
     <?php endif; ?>
 </div>
 </body>
