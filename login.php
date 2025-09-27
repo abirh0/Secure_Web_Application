@@ -25,8 +25,6 @@ session_start();
     </form>
     <p class="register-link">No account? <a href="register.php">Please Register</a></p>
 </div>
-</body>
-</html>
 
 <?php
 require '/var/secure/config.php';
@@ -66,14 +64,44 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
         } else {
             log_access($_SERVER['REQUEST_URI'], 0);
-            echo "<div class='popup' style='display:flex;'><div class='popup-content error-popup'><h3>❌ Login Failed!</h3><p>Incorrect password.</p></div></div>";
+            ?>
+            <div id="popup" class="popup" style="display:flex;">
+                <div class="popup-content error-popup">
+                    <h3>❌ Login Failed!</h3>
+                    <p>Incorrect password.</p>
+                </div>
+            </div>
+            <script>
+                setTimeout(function() {
+                    let popup = document.getElementById('popup');
+                    popup.style.opacity = '0';
+                    setTimeout(() => popup.style.display = 'none', 500);
+                }, 3000);
+            </script>
+            <?php
         }
     } else {
         log_access($_SERVER['REQUEST_URI'], 0);
-        echo "<div class='popup' style='display:flex;'><div class='popup-content error-popup'><h3>❌ Login Failed!</h3><p>Username not found.</p></div></div>";
+        ?>
+        <div id="popup" class="popup" style="display:flex;">
+            <div class="popup-content error-popup">
+                <h3>❌ Login Failed!</h3>
+                <p>Username not found.</p>
+            </div>
+        </div>
+        <script>
+            setTimeout(function() {
+                let popup = document.getElementById('popup');
+                popup.style.opacity = '0';
+                setTimeout(() => popup.style.display = 'none', 500);
+            }, 3000);
+        </script>
+        <?php
     }
 
     $stmt->close();
     $conn->close();
 }
 ?>
+</body>
+</html>

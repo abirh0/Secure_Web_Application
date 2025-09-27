@@ -22,7 +22,9 @@ $stmt->bind_result($stored_secret);
 $stmt->fetch();
 $stmt->close();
 
+// ---------------------
 // Handle disabling
+// ---------------------
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['disable'])) {
     $stmt = $conn->prepare("UPDATE users SET twofa_secret=NULL WHERE username=?");
     $stmt->bind_param("s", $username);
@@ -36,18 +38,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['disable'])) {
         <link rel="stylesheet" href="styles/styles.css">
     </head>
     <body>
-    <div class="form-container error-popup">
-        <h2>❌ 2FA Disabled</h2>
-        <p>You can enable it again anytime.</p>
-        <a href="home.php" class="popup-btn">Back to Home</a>
+    <div id="popup" class="popup" style="display:flex;">
+        <div class="popup-content error-popup">
+            <h3>❌ 2FA Disabled</h3>
+            <p>You can enable it again anytime.</p>
+        </div>
     </div>
+    <script>
+        setTimeout(function(){ window.location.href = "home.php"; }, 3000);
+    </script>
     </body>
     </html>
     <?php
     exit();
 }
 
-// If already enabled → show disable option
+// ---------------------
+// Already enabled
+// ---------------------
 if ($stored_secret) {
     ?>
     <!DOCTYPE html>
@@ -60,9 +68,12 @@ if ($stored_secret) {
     <div class="form-container">
         <h2>🔒 2FA Already Enabled</h2>
         <p>Your account is protected with 2FA.</p>
+        <br>
         <form method="POST" action="">
             <input type="hidden" name="disable" value="1">
-            <input type="submit" value="Disable 2FA" style="background:#ff4444; color:#fff; border:none; padding:10px 15px; border-radius:6px; cursor:pointer;">
+           <input type="submit" value="Disable 2FA" style="background:#ff4444; color:#fff; border:none; padding:10px 15px; border-radius:6px; cursor:pointer;">
+
+
         </form>
         <p><a href="home.php" class="popup-btn">⬅ Back to Home</a></p>
     </div>
@@ -75,7 +86,6 @@ if ($stored_secret) {
 // ---------------------
 // Setup flow (no secret yet)
 // ---------------------
-$error = "";
 $secret = $_SESSION['temp_2fa_secret'] ?? null;
 
 // If no temp secret in session → generate one
@@ -90,7 +100,9 @@ if (!$secret) {
 $otpauthUrl = "otpauth://totp/KIT214-514%20Secure%20Login%20Program:{$username}?secret={$secret}&issuer=KIT214-514%20Secure%20Login%20Program";
 $qrCodeUrl  = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode($otpauthUrl);
 
+// ---------------------
 // Handle verification attempt
+// ---------------------
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
     $code = trim($_POST['code']);
     $totp = TOTP::create($secret);
@@ -112,17 +124,41 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
             <link rel="stylesheet" href="styles/styles.css">
         </head>
         <body>
-        <div class="form-container">
-            <h2>✅ 2FA Enabled</h2>
-            <p>Your account is now protected with Two-Factor Authentication.</p>
-            <a href="home.php" class="popup-btn">Go to Home</a>
+        <div id="popup" class="popup" style="display:flex;">
+            <div class="popup-content">
+                <h3>✅ 2FA Enabled</h3>
+                <p>Your account is now protected with Two-Factor Authentication.</p>
+            </div>
         </div>
+        <script>
+            setTimeout(function(){ window.location.href = "home.php"; }, 3000);
+        </script>
         </body>
         </html>
         <?php
         exit();
     } else {
-        $error = "❌ Invalid code. Please try again.";
+        ?>
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Invalid Code</title>
+            <link rel="stylesheet" href="styles/styles.css">
+        </head>
+        <body>
+        <div id="popup" class="popup" style="display:flex;">
+            <div class="popup-content error-popup">
+                <h3>❌ Invalid Code</h3>
+                <p>The 6-digit code is incorrect or expired. Try again.</p>
+            </div>
+        </div>
+        <script>
+            setTimeout(function(){ window.location.href = "2fa.php"; }, 3000);
+        </script>
+        </body>
+        </html>
+        <?php
+        exit();
     }
 }
 ?>
@@ -138,13 +174,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
     <h2>Enable Two-Factor Authentication</h2>
     <p>Scan this QR code with Google or Microsoft Authenticator:</p>
     <img src="<?= htmlspecialchars($qrCodeUrl) ?>" alt="QR Code" class="qr-code">
-    <p><strong>Or enter this secret manually:</strong></p>
-    <div class="secret-box"><?= htmlspecialchars($secret) ?></div>
-
-    <?php if ($error): ?>
-        <p style="color:#ff4444; font-weight:bold;"><?= $error ?></p>
-    <?php endif; ?>
-
     <form method="POST" action="">
         <label>Enter the 6-digit code from your app:</label>
         <input type="text" name="code" required pattern="[0-9]{6}">

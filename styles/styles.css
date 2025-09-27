@@ -23,6 +23,24 @@ body {
   overflow-y: auto;         /* allow scroll on small screens */
   position: relative;
 }
+/* Disable 2FA button */
+.disable-btn {
+    background: #ff3b3b;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;   /* slightly smaller than back button */
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s ease;
+    display: inline-block;
+    text-align: center;
+}
+
+.disable-btn:hover {
+    background: #e60000;
+}
+
 
 /* Form Container */
 .form-container {
@@ -383,23 +401,7 @@ a:hover {
 }
 
 
-/* Secret key box for manual 2FA entry */
-.secret-box {
-  background: #1c1f26;
-  color: #00ff88;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #00c8ff;
-  margin: 10px auto 15px auto;
-  max-width: 95%;
-  word-wrap: break-word;     
-  overflow-wrap: anywhere;   
-  white-space: pre-wrap;     /* 👈 forces wrapping */
-  font-family: monospace;
-  font-size: 14px;
-  text-align: center;
-  line-height: 1.5;
-}
+
 
 
 .qr-code {
@@ -411,4 +413,6 @@ a:hover {
   border-radius: 8px;
   box-shadow: 0 0 15px rgba(0, 200, 255, 0.5);
 }
+
+
 
