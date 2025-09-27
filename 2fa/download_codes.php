@@ -1,5 +1,11 @@
 <?php
+require '../logger.php';
 session_start();
+if (!isset($_SESSION["username"])) {
+    header("HTTP/1.0 403 Forbidden");
+    log_access($_SERVER['REQUEST_URI'], 0); // denied
+    exit("403 Forbidden");
+}
 if (!isset($_SESSION['recovery_codes'])) {
     die("No recovery codes available.");
 }

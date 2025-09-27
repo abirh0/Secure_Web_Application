@@ -2,7 +2,7 @@
 <html>
 <head>
     <title>Invalid Code</title>
-    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="../styles/styles.css">
 </head>
 <body>
 <div id="popup" class="popup" style="display:flex;">

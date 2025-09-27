@@ -1,5 +1,8 @@
+
+
 <?php
 require '/var/secure/config.php';
+date_default_timezone_set("Australia/Hobart"); 
 
 function log_access($url, $allowed) {
     $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
@@ -15,4 +18,9 @@ function log_access($url, $allowed) {
 
     $stmt->close();
     $conn->close();
+}
+
+if (php_sapi_name() !== 'cli') {
+    $url = $_SERVER['REQUEST_URI'] ?? 'UNKNOWN';
+    log_access($url, 1); // default "allowed" = 1
 }

@@ -1,0 +1,12 @@
+# 🔒 Block specific sensitive files
+<Files "composer.json">
+    Require all denied
+</Files>
+
+<Files "composer.lock">
+    Require all denied
+</Files>
+
+<Files "logger.php">
+    Require all denied
+</Files>

@@ -2,6 +2,12 @@
 session_start();
 require '/var/secure/config.php';
 
+if (!isset($_SESSION["username"])) {
+    header("HTTP/1.0 403 Forbidden");
+    log_access($_SERVER['REQUEST_URI'], 0); // denied
+    exit("403 Forbidden");
+}
+
 // Only logged-in users can access
 if (!isset($_SESSION["username"])) {
     header("Location: login.php");

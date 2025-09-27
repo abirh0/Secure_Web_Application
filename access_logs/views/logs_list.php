@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (!isset($_SESSION['username'])) {
+    header("Location: ../../login.php");
+    exit();
+}
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -27,7 +34,7 @@
           <span class="timestamp">[<?= htmlspecialchars($log['timestamp']) ?>]</span>
           <span class="ip"><?= htmlspecialchars($log['ip_address']) ?></span> →
           <span class="url"><?= htmlspecialchars($log['url']) ?></span>
-          (<span class="user"><?= htmlspecialchars($log['username'] ?? 'NULL') ?></span>,
+          (<span class="user"><?= htmlspecialchars($log['username'] ?? 'GUEST') ?></span>,
           <?= $log['allowed'] ? '<span class="allowed">✅ Allowed</span>' : '<span class="denied">❌ Denied</span>' ?>)
         </li>
       <?php endforeach; ?>

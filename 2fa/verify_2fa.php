@@ -1,12 +1,18 @@
 <?php
 require '/var/secure/config.php';
-require 'vendor/autoload.php';
+require '../vendor/autoload.php';
+require '../logger.php';
 
+if (!isset($_SESSION["username"])) {
+    header("HTTP/1.0 403 Forbidden");
+    log_access($_SERVER['REQUEST_URI'], 0); // denied
+    exit("403 Forbidden");
+}
 use OTPHP\TOTP;
 
 session_start();
 if (!isset($_SESSION['username'])) {
-    header("Location: login.php");
+    header("Location: ../login.php");
     exit();
 }
 

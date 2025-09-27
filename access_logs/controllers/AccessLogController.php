@@ -1,5 +1,13 @@
 <?php
 require_once __DIR__ . '/../models/AccessLogModel.php';
+//require_once __DIR__ . '/../../logger.php';
+
+session_start();
+if (!isset($_SESSION['username'])) {
+    header("Location: ../../login.php");
+    exit();
+}
+
 
 class AccessLogController {
     private $model;
@@ -11,7 +19,7 @@ class AccessLogController {
     public function handleRequest() {
         session_start();
         if (!isset($_SESSION['username'])) {
-            header('Location: login.php');
+            header('Location: ../../login.php');
             exit();
         }
 

@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (!isset($_SESSION['username'])) {
+    header("Location: ../../login.php");
+    exit();
+}
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -33,12 +40,14 @@
       </thead>
       <tbody>
       <?php foreach ($logs as $log): ?>
+
         <tr>
           <td><?= htmlspecialchars($log['timestamp']) ?></td>
           <td><?= htmlspecialchars($log['ip_address']) ?></td>
           <td><?= htmlspecialchars($log['url']) ?></td>
-          <td><?= htmlspecialchars($log['username'] ?? 'NULL') ?></td>
+          <td><?= htmlspecialchars($log['username'] ?? 'GUEST') ?></td>
           <td><?= $log['allowed'] ? '✅' : '❌' ?></td>
+          
         </tr>
       <?php endforeach; ?>
       </tbody>

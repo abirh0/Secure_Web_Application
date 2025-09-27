@@ -1,12 +1,21 @@
 <?php
-require '/var/secure/config.php';
-require 'vendor/autoload.php';
 
+require '/var/secure/config.php';
+require '../vendor/autoload.php';
+
+
+require '../logger.php'; 
+
+if (!isset($_SESSION["username"])) {
+    header("HTTP/1.0 403 Forbidden");
+    log_access($_SERVER['REQUEST_URI'], 0); // denied
+    exit("403 Forbidden");
+}
 use OTPHP\TOTP;
 
 session_start();
 if (!isset($_SESSION['username'])) {
-    header("Location: login.php");
+    header("Location: ../login.php");
     exit();
 }
 
@@ -67,7 +76,7 @@ if ($stored_secret) {
     <html>
     <head>
         <title>2FA Status</title>
-        <link rel="stylesheet" href="styles/styles.css">
+        <link rel="stylesheet" href="../styles/styles.css">
     </head>
     <body>
     <div class="form-container">
@@ -88,7 +97,7 @@ if ($stored_secret) {
             <input type="submit" value="Disable 2FA" class="disable-btn">
         </form>
 
-        <p style="margin-top:15px;"><a href="home.php" class="popup-btn">⬅ Back to Home</a></p>
+        <p style="margin-top:15px;"><a href="../home.php" class="popup-btn">⬅ Back to Home</a></p>
     </div>
     </body>
     </html>
@@ -144,7 +153,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
 <html>
 <head>
     <title>Enable Two-Factor Authentication</title>
-    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="../styles/styles.css">
 </head>
 <body>
 <div class="form-container">

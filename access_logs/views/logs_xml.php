@@ -1,4 +1,11 @@
 <?php
+session_start();
+if (!isset($_SESSION['username'])) {
+    header("Location: ../../login.php");
+    exit();
+}
+?>
+<?php
 header("Content-Type: application/xml");
 $xml = new SimpleXMLElement('<logs/>');
 foreach ($logs as $log) {

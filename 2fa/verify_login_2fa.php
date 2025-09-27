@@ -1,12 +1,18 @@
 <?php
 require '/var/secure/config.php';
-require 'vendor/autoload.php';
+require '../vendor/autoload.php';
+require '../logger.php';
 
+if (!isset($_SESSION["username"])) {
+    header("HTTP/1.0 403 Forbidden");
+    log_access($_SERVER['REQUEST_URI'], 0); // denied
+    exit("403 Forbidden");
+}
 use OTPHP\TOTP;
 
 session_start();
 if (!isset($_SESSION['pending_user'])) {
-    header("Location: login.php");
+    header("Location: ../login.php");
     exit();
 }
 
@@ -52,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         unset($_SESSION['pending_user']);
         $_SESSION['username'] = $username;
         $_SESSION['authenticated'] = true;
-        header("Location: home.php");
+        header("Location: ../home.php");
         exit();
     } else {
         $error = "❌ Invalid 2FA or recovery code.";
@@ -63,7 +69,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <html>
 <head>
     <title>Verify 2FA Login</title>
-    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="../styles/styles.css">
 </head>
 <body>
 <div class="form-container">
