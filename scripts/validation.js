@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (
-      password.length < 8 ||
+      password.length < 8 ||  
       !/[A-Za-z]/.test(password) ||
       !/[0-9]/.test(password)
     ) {
