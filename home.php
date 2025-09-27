@@ -81,7 +81,7 @@ try {
             
             <a href="access_logs/access_logs.php">Access Logs</a> |
               <a href="api_demo.php">API Demo Page</a> |
-              <a href="2fa.php">Enable 2FA</a> 
+              <a href="2fa/2fa.php">Enable 2FA</a> 
               <br>
               <br>
               <a href="logout.php" class="logout-btn">Logout</a>

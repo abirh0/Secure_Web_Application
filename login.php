@@ -55,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             if (!empty($twofa_secret)) {
                 $_SESSION["pending_user"] = $username;
-                header("Location: verify_login_2fa.php");
+                header("Location: 2fa/verify_login_2fa.php");
                 exit();
             } else {
                 $_SESSION["username"] = $username;

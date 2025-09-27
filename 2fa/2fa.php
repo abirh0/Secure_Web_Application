@@ -22,40 +22,21 @@ $stmt->bind_result($stored_secret, $stored_codes);
 $stmt->fetch();
 $stmt->close();
 
-// ---------------------
-// Disable 2FA
-// ---------------------
+/* ---------------------
+   Disable 2FA
+--------------------- */
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['disable'])) {
     $stmt = $conn->prepare("UPDATE users SET twofa_secret=NULL, recovery_codes=NULL WHERE username=?");
     $stmt->bind_param("s", $username);
     $stmt->execute();
     $stmt->close();
-    ?>
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>2FA Disabled</title>
-        <link rel="stylesheet" href="styles/styles.css">
-    </head>
-    <body>
-    <div id="popup" class="popup" style="display:flex;">
-        <div class="popup-content error-popup">
-            <h3>❌ 2FA Disabled</h3>
-            <p>You can enable it again anytime.</p>
-        </div>
-    </div>
-    <script>
-        setTimeout(function(){ window.location.href = "home.php"; }, 3000);
-    </script>
-    </body>
-    </html>
-    <?php
+    header("Location: 2fa_disabled.php");
     exit();
 }
 
-// ---------------------
-// Generate New Recovery Codes
-// ---------------------
+/* ---------------------
+   Generate New Recovery Codes
+--------------------- */
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     $newCodes = [];
     for ($i = 0; $i < 10; $i++) {
@@ -68,42 +49,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     $stmt->execute();
     $stmt->close();
 
-    $_SESSION['recovery_codes'] = $newCodes; // for download
-
-    ?>
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>Recovery Codes</title>
-        <link rel="stylesheet" href="styles/styles.css">
-    </head>
-    <body>
-    <div class="form-container">
-        <h2>New Recovery Codes</h2>
-        <p style="color:#ffcc00; font-weight:bold;">⚠️ Save these codes now. You won’t see them again!</p>
-        <br>
-        <ul class="styled-list">
-            <?php foreach ($newCodes as $c): ?>
-                <li><?= htmlspecialchars($c) ?></li>
-            <?php endforeach; ?>
-        </ul>
-        <a href="download_codes.php" class="download-btn"> Download Codes</a>
-        <p style="margin-top:15px;"><a href="home.php" class="popup-btn">Back to Home</a></p>
-    </div>
-    </body>
-    </html>
-    <?php
+    $_SESSION['recovery_codes'] = $newCodes;
+    header("Location: recovery_codes.php");
     exit();
 }
 
-// ---------------------
-// Already Enabled
-// ---------------------
+/* ---------------------
+   Already Enabled
+--------------------- */
 if ($stored_secret) {
-    // Prepare recovery codes for download if available
     if ($stored_codes) {
         $_SESSION['recovery_codes'] = json_decode($stored_codes, true);
     }
+    // Show status page
     ?>
     <!DOCTYPE html>
     <html>
@@ -115,19 +73,21 @@ if ($stored_secret) {
     <div class="form-container">
         <h2>🔒 2FA Already Enabled</h2>
         <p>Your account is protected with 2FA.</p>
-<br>
+        <br>
         <?php if (!empty($_SESSION['recovery_codes'])): ?>
-            <a href="download_codes.php" class="download-btn">Download Recovery Codes</a>
+            <a href="download_codes.php" class="download-btn">⬇ Download Recovery Codes</a>
         <?php endif; ?>
 
         <form method="POST" action="" style="margin-top:15px;">
             <input type="hidden" name="regen_codes" value="1">
             <input type="submit" value="Generate New Recovery Codes" class="popup-btn" style="margin-bottom:10px;">
         </form>
+
         <form method="POST" action="">
             <input type="hidden" name="disable" value="1">
             <input type="submit" value="Disable 2FA" class="disable-btn">
         </form>
+
         <p style="margin-top:15px;"><a href="home.php" class="popup-btn">⬅ Back to Home</a></p>
     </div>
     </body>
@@ -136,9 +96,9 @@ if ($stored_secret) {
     exit();
 }
 
-// ---------------------
-// Setup flow (first-time enable)
-// ---------------------
+/* ---------------------
+   Setup flow (first-time enable)
+--------------------- */
 $secret = $_SESSION['temp_2fa_secret'] ?? null;
 if (!$secret) {
     $totp = TOTP::create();
@@ -151,7 +111,6 @@ if (!$secret) {
 $otpauthUrl = "otpauth://totp/KIT214-514%20Secure%20Login%20Program:{$username}?secret={$secret}&issuer=KIT214-514%20Secure%20Login%20Program";
 $qrCodeUrl  = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode($otpauthUrl);
 
-// Verify input
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
     $code = trim($_POST['code']);
     $totp = TOTP::create($secret);
@@ -159,7 +118,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
     $totp->setIssuer("KIT214-514 Secure Login Program");
 
     if ($totp->verify($code)) {
-        // Generate recovery codes
         $newCodes = [];
         for ($i = 0; $i < 10; $i++) {
             $newCodes[] = bin2hex(random_bytes(4));
@@ -173,52 +131,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
         unset($_SESSION['temp_2fa_secret']);
 
         $_SESSION['recovery_codes'] = $newCodes;
-
-        ?>
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>2FA Enabled</title>
-            <link rel="stylesheet" href="styles/styles.css">
-        </head>
-        <body>
-        <div class="form-container">
-            <h2>✅ 2FA Enabled</h2>
-            <p>Your account is now protected with Two-Factor Authentication.</p>
-            <p style="color:#ffcc00; font-weight:bold;">⚠️ Save these recovery codes now:</p>
-            <ul class="styled-list">
-                <?php foreach ($newCodes as $c): ?>
-                    <li><?= htmlspecialchars($c) ?></li>
-                <?php endforeach; ?>
-            </ul>
-            <a href="download_codes.php" class="download-btn">⬇ Download Codes</a>
-            <p style="margin-top:15px;"><a href="home.php" class="popup-btn">Go to Home</a></p>
-        </div>
-        </body>
-        </html>
-        <?php
+        header("Location: 2fa_enabled.php");
         exit();
     } else {
-        ?> 
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>Invalid Code</title>
-            <link rel="stylesheet" href="styles/styles.css">
-        </head>
-        <body>
-        <div id="popup" class="popup" style="display:flex;">
-            <div class="popup-content error-popup">
-                <h3>❌ Invalid Code</h3>
-                <p>The 6-digit code is incorrect or expired. Try again.</p>
-            </div>
-        </div>
-        <script>
-            setTimeout(function(){ window.location.href = "2fa.php"; }, 3000);
-        </script>
-        </body>
-        </html>
-        <?php
+        header("Location: 2fa_invalid.php");
         exit();
     }
 }
