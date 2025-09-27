@@ -81,12 +81,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     <div class="form-container">
         <h2>New Recovery Codes</h2>
         <p style="color:#ffcc00; font-weight:bold;">⚠️ Save these codes now. You won’t see them again!</p>
+        <br>
         <ul class="styled-list">
             <?php foreach ($newCodes as $c): ?>
                 <li><?= htmlspecialchars($c) ?></li>
             <?php endforeach; ?>
         </ul>
-        <a href="download_codes.php" class="download-btn">⬇ Download Codes</a>
+        <a href="download_codes.php" class="download-btn"> Download Codes</a>
         <p style="margin-top:15px;"><a href="home.php" class="popup-btn">Back to Home</a></p>
     </div>
     </body>
@@ -114,9 +115,9 @@ if ($stored_secret) {
     <div class="form-container">
         <h2>🔒 2FA Already Enabled</h2>
         <p>Your account is protected with 2FA.</p>
-
+<br>
         <?php if (!empty($_SESSION['recovery_codes'])): ?>
-            <a href="download_codes.php" class="download-btn">⬇ Download Recovery Codes</a>
+            <a href="download_codes.php" class="download-btn">Download Recovery Codes</a>
         <?php endif; ?>
 
         <form method="POST" action="" style="margin-top:15px;">
