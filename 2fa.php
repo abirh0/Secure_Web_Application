@@ -39,12 +39,9 @@ if (!$secret) {
 // Generate otpauth:// URI
 $otpauthUrl = "otpauth://totp/KIT214-514%20Secure%20Login%20Program:{$username}?secret={$secret}&issuer=KIT214-514%20Secure%20Login%20Program";
 
-// Generate QR Code with Google Chart API
+// QR Code (Google API)
 $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode($otpauthUrl);
-
-
 ?>
-
 
 <!DOCTYPE html>
 <html>
@@ -54,17 +51,12 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . 
 </head>
 <body>
 <div class="form-container">
-    <h2>ENABLE TWO-FACTOR AUTHENTICATION</h2>
-    <p>Scan this QR code with <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong>:</p>
-    
+    <h2>Enable Two-Factor Authentication</h2>
+    <p>Scan this QR code with Google Authenticator or Microsoft Authenticator:</p>
     <img src="<?= htmlspecialchars($qrCodeUrl) ?>" alt="QR Code" class="qr-code">
 
-
     <p><strong>Or enter this secret manually:</strong></p>
-<div class="secret-box">
-    <?= htmlspecialchars($secret) ?>
-</div>
-
+    <div class="secret-box"><?= htmlspecialchars($secret) ?></div>
 
     <form method="POST" action="verify_2fa.php">
         <label>Enter the 6-digit code from your app:</label>
