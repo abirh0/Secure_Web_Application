@@ -14,32 +14,51 @@ $username = $_SESSION['pending_user'];
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 if ($conn->connect_error) { die("DB connection failed: " . $conn->connect_error); }
 
-$stmt = $conn->prepare("SELECT twofa_secret FROM users WHERE username=?");
+$stmt = $conn->prepare("SELECT twofa_secret, recovery_codes FROM users WHERE username=?");
 $stmt->bind_param("s", $username);
 $stmt->execute();
-$stmt->bind_result($secret);
+$stmt->bind_result($secret, $recoveryJson);
 $stmt->fetch();
 $stmt->close();
 
+$recoveryCodes = $recoveryJson ? json_decode($recoveryJson, true) : [];
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $code = trim($_POST['code']);
+    $valid = false;
 
+    // Try TOTP first
     $totp = TOTP::create($secret);
     $totp->setLabel($username);
     $totp->setIssuer("KIT214-514 Secure Login Program");
 
     if ($totp->verify($code)) {
+        $valid = true;
+    } else {
+        // Fallback: check recovery codes
+        if (in_array($code, $recoveryCodes)) {
+            $valid = true;
+            // Remove used recovery code
+            $recoveryCodes = array_diff($recoveryCodes, [$code]);
+            $newJson = json_encode(array_values($recoveryCodes));
+            $stmt = $conn->prepare("UPDATE users SET recovery_codes=? WHERE username=?");
+            $stmt->bind_param("ss", $newJson, $username);
+            $stmt->execute();
+            $stmt->close();
+        }
+    }
+
+    if ($valid) {
         unset($_SESSION['pending_user']);
         $_SESSION['username'] = $username;
         $_SESSION['authenticated'] = true;
         header("Location: home.php");
         exit();
     } else {
-        $error = "❌ Invalid 2FA code.";
+        $error = "❌ Invalid 2FA or recovery code.";
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -50,8 +69,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <div class="form-container">
     <h2>Two-Factor Verification</h2>
     <form method="POST" action="">
-        <label>Enter 6-digit code from your Authenticator app:</label>
-        <input type="text" name="code" required pattern="[0-9]{6}">
+        <label>Enter 6-digit code from your Authenticator app 
+        <br><small style="color:#aaa;">Or enter one of your recovery codes</small></label>
+        <input type="text" name="code" required>
         <input type="submit" value="Verify">
     </form>
 
@@ -62,7 +82,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
         </div>
         <script>
-            // Auto-hide popup after 3 seconds
             setTimeout(function() {
                 document.getElementById('popup').style.opacity = '0';
                 setTimeout(function(){
