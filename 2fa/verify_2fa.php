@@ -6,7 +6,7 @@ require '../logger.php';
 
 use OTPHP\TOTP;
 
-// ❌ Not logged in → back to login
+// Not logged in → back to login
 if (!isset($_SESSION["username"]) && !isset($_SESSION["pending_user"])) {
     log_access($_SERVER['REQUEST_URI'], 0);
     header("Location: ../login.php");
@@ -29,7 +29,7 @@ $stmt->bind_result($secret);
 $stmt->fetch();
 $stmt->close();
 
-// ✅ Verify 2FA
+// Verify 2FA
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
     $code = trim($_POST['code']);
 
@@ -38,9 +38,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
     $totp->setIssuer("KIT214-514 Secure Login Program");
 
     if ($totp->verify($code)) {
-        // Mark 2FA as verified
+        // ✅ Mark 2FA as verified
         $_SESSION["username"] = $username;
-        $_SESSION["2fa_verified"] = true;
+        $_SESSION["2fa_verified"] = true;   // <--- FIX ADDED
         unset($_SESSION["pending_user"]);
 
         log_access($_SERVER['REQUEST_URI'], 1);
@@ -90,3 +90,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['code'])) {
         exit();
     }
 }
+?>

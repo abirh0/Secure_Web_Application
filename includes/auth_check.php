@@ -1,11 +1,24 @@
 <?php
-session_start();
-require_once '/var/secure/config.php';
-require_once __DIR__ . '/../logger.php'; // correct relative path
+// ==========================
+// Authentication Middleware
+// ==========================
 
+// Always start session safely
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once '/var/secure/config.php';
+require_once __DIR__ . '/../logger.php';
+
+/**
+ * Enforce authentication
+ * @param bool $require2FA  Whether 2FA verification is mandatory
+ * @return void
+ */
 function enforce_auth($require2FA = false) {
-    // Not logged in
-    if (!isset($_SESSION["username"])) {
+    // ✅ Must be logged in
+    if (empty($_SESSION["username"])) {
         log_access($_SERVER['REQUEST_URI'], 0);
         show_forbidden(
             "You must be logged in to access this page.",
@@ -13,20 +26,35 @@ function enforce_auth($require2FA = false) {
         );
     }
 
-    // 2FA required
-    if ($require2FA && (!isset($_SESSION["2fa_verified"]) || $_SESSION["2fa_verified"] !== true)) {
-        log_access($_SERVER['REQUEST_URI'], 0);
-        show_forbidden(
-            "You must verify Two-Factor Authentication (2FA) to continue.",
-            "/kit214-a1-abirh0/2fa/2fa.php"
-        );
-    }
+    // ✅ Must pass 2FA if required
+    if ($require2FA) {
+        if (empty($_SESSION["2fa_enabled"])) {
+            // 2FA not enabled yet → redirect to enable page
+            log_access($_SERVER['REQUEST_URI'], 0);
+            show_forbidden(
+                "You must enable Two-Factor Authentication (2FA) to continue.",
+                "/kit214-a1-abirh0/2fa/2fa.php"
+            );
+        }
 
-    // Success
+        if (empty($_SESSION["2fa_verified"]) || $_SESSION["2fa_verified"] !== true) {
+            // 2FA enabled but not yet verified → redirect to verification page
+            log_access($_SERVER['REQUEST_URI'], 0);
+            show_forbidden(
+                "You must verify Two-Factor Authentication (2FA) to continue.",
+                "/kit214-a1-abirh0/2fa/verify_login_2fa.php"
+            );
+        }
+    }
+    
+
+    // ✅ Success
     log_access($_SERVER['REQUEST_URI'], 1);
-    return true;
 }
 
+/**
+ * Show styled forbidden popup + auto redirect
+ */
 function show_forbidden($message, $redirectUrl) {
     http_response_code(403);
     ?>
@@ -34,37 +62,19 @@ function show_forbidden($message, $redirectUrl) {
     <html>
     <head>
         <title>403 Forbidden</title>
-        <link rel="stylesheet" href="../styles/styles.css">
-        <style>
-            body { 
-                display:flex; justify-content:center; align-items:center; 
-                height:100vh; background:#111; color:#fff; margin:0; 
-            }
-            .popup { 
-                background:#222; padding:25px 35px; border-radius:12px; 
-                box-shadow:0 0 15px rgba(0,0,0,0.5); text-align:center; 
-                opacity:1; transition: opacity 0.6s ease; 
-            }
-            .popup h2 { margin:0 0 10px; color:#ff5555; }
-            .popup a { color:#4cafef; text-decoration:none; }
-        </style>
+        <link rel="stylesheet" href="/kit214-a1-abirh0/styles/styles.css">
     </head>
     <body>
-        <div id="popup" class="popup">
-            <h2>403 Forbidden 🚫</h2>
+        <div style="padding:20px; background:#222; color:#fff; border-radius:8px; max-width:500px; margin:80px auto; text-align:center;">
+            <h2>🚫 403 Forbidden</h2>
             <p><?= htmlspecialchars($message) ?></p>
-            <p><a href="<?= htmlspecialchars($redirectUrl) ?>">🔑 Continue</a></p>
+            <br>
+            <p><a href="<?= htmlspecialchars($redirectUrl) ?>">Continue</a></p>
         </div>
-
         <script>
-            // Wait 3s, fade out, then redirect
             setTimeout(function() {
-                let popup = document.getElementById('popup');
-                popup.style.opacity = '0';
-                setTimeout(function() {
-                    window.location.href = "<?= htmlspecialchars($redirectUrl) ?>";
-                }, 600); // wait for fade out
-            }, 3000); // show popup for 3s
+                window.location.href = "<?= htmlspecialchars($redirectUrl) ?>";
+            }, 3000);
         </script>
     </body>
     </html>

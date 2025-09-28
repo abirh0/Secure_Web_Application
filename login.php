@@ -53,17 +53,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             session_regenerate_id(true);
             log_access($_SERVER['REQUEST_URI'], 1);
 
-            if (!empty($twofa_secret)) {
-                $_SESSION["pending_user"] = $username;
-                header("Location: 2fa/verify_login_2fa.php");
-                exit();
-            } else {
-                $_SESSION["username"] = $username;
-                header("Location: home.php");
-                error_log("Redirecting user $username to home.php");
+     if (!empty($twofa_secret)) {
+    // User has 2FA enabled → must verify
+    $_SESSION["pending_user"] = $username;
+    $_SESSION["2fa_enabled"] = true;
+    header("Location: 2fa/verify_login_2fa.php");
+    exit();
+} else {
+    // User has no 2FA → allow login, but don't mark 2FA verified
+    $_SESSION["username"] = $username;
+    $_SESSION["2fa_enabled"] = false;
+    $_SESSION["2fa_verified"] = false;
+    header("Location: home.php");
+    exit();
+}
 
-                exit();
-            }
         } else {
             log_access($_SERVER['REQUEST_URI'], 0);
             ?>
@@ -74,11 +78,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 </div>
             </div>
             <script>
-                setTimeout(function() {
-                    let popup = document.getElementById('popup');
-                    popup.style.opacity = '0';
-                    setTimeout(() => popup.style.display = 'none', 500);
-                }, 3000);
+                setTimeout(() => document.querySelector('#popup').style.display = 'none', 3000);
             </script>
             <?php
         }
@@ -92,11 +92,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
         </div>
         <script>
-            setTimeout(function() {
-                let popup = document.getElementById('popup');
-                popup.style.opacity = '0';
-                setTimeout(() => popup.style.display = 'none', 500);
-            }, 3000);
+            setTimeout(() => document.querySelector('#popup').style.display = 'none', 3000);
         </script>
         <?php
     }

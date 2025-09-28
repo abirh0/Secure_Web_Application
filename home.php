@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . "/includes/auth_check.php";
-enforce_auth();   // ✅ handles session + logging
+enforce_auth();   
 
 require 'vendor/autoload.php'; 
 

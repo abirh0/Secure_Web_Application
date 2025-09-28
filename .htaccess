@@ -1,6 +1,4 @@
-# ============================
-# Secure sensitive files/folders
-# ============================
+
 
 # Block direct access to composer files
 <FilesMatch "^(composer\.json|composer\.lock)$">
@@ -14,10 +12,6 @@
 
 # Block access to vendor directory
 RedirectMatch 403 ^/kit214-a1-abirh0/vendor/.*
-
-# ============================
-# Default behavior
-# ============================
 
 # Allow everything else
 <IfModule mod_rewrite.c>

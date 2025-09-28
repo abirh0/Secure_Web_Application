@@ -3,14 +3,33 @@ session_start();
 require '/var/secure/config.php';
 require '../logger.php';
 
-// ❌ Not logged in → redirect to login
+// Not logged in → redirect to login
 if (!isset($_SESSION["username"])) {
     log_access($_SERVER['REQUEST_URI'], 0); // denied
     header("Location: ../login.php");
     exit();
 }
 
-// ✅ Logged in → log allowed
+$username = $_SESSION["username"];
+
+// ✅ Mark 2FA enabled in session
+$_SESSION['2fa_enabled']  = true;
+$_SESSION['2fa_verified'] = true; // since they just enabled it
+
+// ✅ Update DB to confirm 2FA is enabled (only if secret already exists)
+$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+if ($conn->connect_error) {
+    die("Database connection failed: " . $conn->connect_error);
+}
+
+// Make sure secret + codes exist already from setup
+$stmt = $conn->prepare("UPDATE users SET recovery_codes=? WHERE username=?");
+$codesJson = json_encode($_SESSION['recovery_codes'] ?? []);
+$stmt->bind_param("ss", $codesJson, $username);
+$stmt->execute();
+$stmt->close();
+$conn->close();
+
 log_access($_SERVER['REQUEST_URI'], 1);
 ?>
 <!DOCTYPE html>

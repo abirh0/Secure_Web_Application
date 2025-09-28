@@ -1,11 +1,14 @@
 <?php
-require_once __DIR__ . "/includes/auth_check.php";  
-enforce_auth(true);  // 🔒 Require login + 2FA
+// ✅ Enforce login + 2FA
+require_once __DIR__ . "/includes/auth_check.php";
+enforce_auth(true);
 
-require '/var/secure/config.php';
-require 'logger.php';
+// Load config + logger safely
+require_once '/var/secure/config.php';
+require_once __DIR__ . '/logger.php';
 
-$username = $_SESSION["username"];
+// Safe session values
+$username = $_SESSION["username"] ?? "Guest";
 
 // ======================
 // API Demo Feature
@@ -13,7 +16,7 @@ $username = $_SESSION["username"];
 $teamData = null;
 $error = "";
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $team = trim($_POST["team"]);
     if (!empty($team)) {
         $url = "https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=" . urlencode($team);
@@ -21,7 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         if ($response !== false) {
             $teamData = json_decode($response, true);
-            if (!$teamData["teams"]) {
+            if (empty($teamData["teams"])) {
                 $error = "⚠ No team found with that name.";
             }
         } else {
@@ -47,11 +50,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <input type="submit" value="Search">
     </form>
 
-    <?php if ($error): ?>
+    <?php if (!empty($error)): ?>
         <p style="color:red;"><?= htmlspecialchars($error) ?></p>
     <?php endif; ?>
 
-    <?php if ($teamData && $teamData["teams"]): 
+    <?php if (!empty($teamData["teams"])): 
         $team = $teamData["teams"][0]; ?>
         <div style="margin-top:20px;">
             <h3><?= htmlspecialchars($team["strTeam"]) ?></h3>

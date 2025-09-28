@@ -17,9 +17,6 @@ if (!isset($_SESSION["username"])) {
 
 $username = $_SESSION['username'];
 
-// =====================
-// DB Connection
-// =====================
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 if ($conn->connect_error) { die("DB connection failed: " . $conn->connect_error); }
 
@@ -31,9 +28,9 @@ $stmt->bind_result($stored_secret, $stored_codes);
 $stmt->fetch();
 $stmt->close();
 
-// =====================
+
 // Disable 2FA
-// =====================
+
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['disable'])) {
     $stmt = $conn->prepare("UPDATE users SET twofa_secret=NULL, recovery_codes=NULL WHERE username=?");
     $stmt->bind_param("s", $username);
@@ -43,9 +40,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['disable'])) {
     exit();
 }
 
-// =====================
+
 // Regenerate Codes
-// =====================
+
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     $newCodes = [];
     for ($i = 0; $i < 10; $i++) {
@@ -63,9 +60,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     exit();
 }
 
-// =====================
+
 // Already Enabled
-// =====================
+
 if ($stored_secret) {
     if ($stored_codes) {
         $_SESSION['recovery_codes'] = json_decode($stored_codes, true);
@@ -104,9 +101,8 @@ if ($stored_secret) {
     exit();
 }
 
-// =====================
 // Setup Flow (first enable)
-// =====================
+
 $secret = $_SESSION['temp_2fa_secret'] ?? null;
 if (!$secret) {
     $totp = TOTP::create();

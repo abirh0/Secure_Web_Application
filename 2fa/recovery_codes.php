@@ -3,14 +3,14 @@ session_start();
 require '/var/secure/config.php';
 require '../logger.php';
 
-// ❌ If not logged in → redirect
+// If not logged in → redirect
 if (!isset($_SESSION["username"])) {
     log_access($_SERVER['REQUEST_URI'], 0);
     header("Location: ../login.php");
     exit();
 }
 
-// ✅ Logged in → log allowed
+// Logged in → log allowed
 log_access($_SERVER['REQUEST_URI'], 1);
 
 // If no recovery codes are available → popup + redirect

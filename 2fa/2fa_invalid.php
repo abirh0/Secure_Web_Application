@@ -3,14 +3,14 @@ session_start();
 require '/var/secure/config.php';
 require '../logger.php';
 
-// ❌ Not logged in → redirect to login
+// Not logged in → redirect to login
 if (!isset($_SESSION["username"])) {
     log_access($_SERVER['REQUEST_URI'], 0); // denied
     header("Location: ../login.php");
     exit();
 }
 
-// ✅ Logged in → log allowed
+// Logged in → log allowed
 log_access($_SERVER['REQUEST_URI'], 1);
 ?>
 <!DOCTYPE html>

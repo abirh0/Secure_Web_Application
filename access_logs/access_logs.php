@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . "/../includes/auth_check.php"; 
-enforce_auth();   // Always enforce login
+enforce_auth();   
 
 require_once '/var/secure/config.php';   // DB constants
 require_once __DIR__ . '/../logger.php'; // logging
