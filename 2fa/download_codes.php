@@ -1,7 +1,19 @@
 <?php
-require '../logger.php';
 session_start();
+require '/var/secure/config.php';
+require '../logger.php';
 
+// ❌ Not logged in → redirect to login
+if (!isset($_SESSION["username"])) {
+    log_access($_SERVER['REQUEST_URI'], 0); // denied
+    header("Location: ../login.php");
+    exit();
+}
+
+// ✅ Logged in → log allowed
+log_access($_SERVER['REQUEST_URI'], 1);
+
+// If no recovery codes → show popup
 if (!isset($_SESSION['recovery_codes'])) {
     ?>
     <!DOCTYPE html>
@@ -21,7 +33,7 @@ if (!isset($_SESSION['recovery_codes'])) {
     <script>
         setTimeout(function(){ 
             window.location.href = "2fa.php"; 
-        }, 3000); // 3 second timeout
+        }, 3000); // redirect after 3s
     </script>
     </body>
     </html>
@@ -29,6 +41,7 @@ if (!isset($_SESSION['recovery_codes'])) {
     exit();
 }
 
+// ✅ Codes available → download
 $codes = $_SESSION['recovery_codes'];
 unset($_SESSION['recovery_codes']); // prevent multiple downloads
 
@@ -40,4 +53,3 @@ foreach ($codes as $c) {
     echo $c . "\n";
 }
 exit();
-?>

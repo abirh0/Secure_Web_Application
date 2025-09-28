@@ -1,25 +1,25 @@
 <?php
-
+session_start();
 require '/var/secure/config.php';
 require '../vendor/autoload.php';
+require '../logger.php';
 
-
-require '../logger.php'; 
-session_start();
-if (!isset($_SESSION["username"])) {
-    header("HTTP/1.0 403 Forbidden");
-    log_access($_SERVER['REQUEST_URI'], 0); // denied
-    exit("403 Forbidden");
-}
 use OTPHP\TOTP;
 
-
-if (!isset($_SESSION['username'])) {
+// =====================
+// Login Check
+// =====================
+if (!isset($_SESSION["username"])) {
+    log_access($_SERVER['REQUEST_URI'], 0); // log denied
     header("Location: ../login.php");
     exit();
 }
 
 $username = $_SESSION['username'];
+
+// =====================
+// DB Connection
+// =====================
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 if ($conn->connect_error) { die("DB connection failed: " . $conn->connect_error); }
 
@@ -31,9 +31,9 @@ $stmt->bind_result($stored_secret, $stored_codes);
 $stmt->fetch();
 $stmt->close();
 
-/* ---------------------
-   Disable 2FA
---------------------- */
+// =====================
+// Disable 2FA
+// =====================
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['disable'])) {
     $stmt = $conn->prepare("UPDATE users SET twofa_secret=NULL, recovery_codes=NULL WHERE username=?");
     $stmt->bind_param("s", $username);
@@ -43,9 +43,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['disable'])) {
     exit();
 }
 
-/* ---------------------
-   Generate New Recovery Codes
---------------------- */
+// =====================
+// Regenerate Codes
+// =====================
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     $newCodes = [];
     for ($i = 0; $i < 10; $i++) {
@@ -63,14 +63,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['regen_codes'])) {
     exit();
 }
 
-/* ---------------------
-   Already Enabled
---------------------- */
+// =====================
+// Already Enabled
+// =====================
 if ($stored_secret) {
     if ($stored_codes) {
         $_SESSION['recovery_codes'] = json_decode($stored_codes, true);
     }
-    // Show status page
     ?>
     <!DOCTYPE html>
     <html>
@@ -105,9 +104,9 @@ if ($stored_secret) {
     exit();
 }
 
-/* ---------------------
-   Setup flow (first-time enable)
---------------------- */
+// =====================
+// Setup Flow (first enable)
+// =====================
 $secret = $_SESSION['temp_2fa_secret'] ?? null;
 if (!$secret) {
     $totp = TOTP::create();

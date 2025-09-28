@@ -1,23 +1,10 @@
-
 <?php
+require_once __DIR__ . "/includes/auth_check.php";
+enforce_auth();   // ✅ handles session + logging
 
-session_start();
-
-require '/var/secure/config.php';
-require 'vendor/autoload.php';
-require 'logger.php'; 
+require 'vendor/autoload.php'; 
 
 use GuzzleHttp\Client;
-
-// Check login
-if (!isset($_SESSION["username"])) {
-    header("HTTP/1.0 403 Forbidden");
-    log_access($_SERVER['REQUEST_URI'], 0); // denied
-    exit("403 Forbidden");
-}
-
-// allowed
-log_access($_SERVER['REQUEST_URI'], 1);
 
 $username = $_SESSION["username"];
 
@@ -52,9 +39,7 @@ try {
 } catch (Exception $e) {
     $synonyms = ["Error fetching synonyms"];
 }
-
 ?>
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -64,27 +49,27 @@ try {
 <body>
     <div class="form-container">
         <img src="images/logo.jpg" alt="FIFA Esports 2025" class="fifa-logo">
-        <h2>Welcome, <?php echo htmlspecialchars($username); ?>!</h2>
+        <h2>Welcome, <?= htmlspecialchars($username); ?>!</h2>
 
         <h3 style="color:#00ff88; margin-top:15px;">Your FIFA Favourites:</h3>
-        <p><?php echo nl2br(htmlspecialchars($custom_data)); ?></p>
+        <p><?= nl2br(htmlspecialchars($custom_data)); ?></p>
 
         <h3 style="color:#00c8ff; margin-top:15px;">Word you chose:</h3>
-        <p><strong><?php echo htmlspecialchars($word_choice); ?></strong></p>
+        <p><strong><?= htmlspecialchars($word_choice); ?></strong></p>
 
         <h3 style="color:#ffcc00; margin-top:15px;">Synonyms:</h3>
         <ul>
-            <?php foreach ($synonyms as $s) { echo "<li>" . htmlspecialchars($s) . "</li>"; } ?>
+            <?php foreach ($synonyms as $s): ?>
+                <li><?= htmlspecialchars($s) ?></li>
+            <?php endforeach; ?>
         </ul>
 
         <p style="margin-top:20px;">
-            
             <a href="access_logs/access_logs.php">Access Logs</a> |
-              <a href="api_demo.php">API Demo Page</a> |
-              <a href="2fa/2fa.php">Enable 2FA</a> 
-              <br>
-              <br>
-              <a href="logout.php" class="logout-btn">Logout</a>
+            <a href="api_demo.php">API Demo Page</a> |
+            <a href="2fa/2fa.php">Enable 2FA</a> 
+            <br><br>
+            <a href="logout.php" class="logout-btn">Logout</a>
         </p>
     </div>
 </body>

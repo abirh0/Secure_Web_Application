@@ -1,17 +1,11 @@
 <?php
-session_start();
-require_once '/var/secure/config.php';   // constants only (NO session_start here)
-require_once __DIR__ . '/../logger.php'; // project root logger
+require_once __DIR__ . "/../includes/auth_check.php"; 
+enforce_auth();   // Always enforce login
 
-// Check if logged in
-if (!isset($_SESSION['username'])) {
-    log_access($_SERVER['REQUEST_URI'], 0); // unauthorized
-    header("Location: ../login.php");
-    exit();
-}
+require_once '/var/secure/config.php';   // DB constants
+require_once __DIR__ . '/../logger.php'; // logging
 
-// Continue with controller (controller handles allowed log)
+// Continue with controller
 require_once __DIR__ . '/controllers/AccessLogController.php';
-
 $controller = new AccessLogController();
 $controller->handleRequest();

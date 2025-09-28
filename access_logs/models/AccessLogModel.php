@@ -1,4 +1,10 @@
 <?php
+// Block direct browser access
+if (basename(__FILE__) == basename($_SERVER["SCRIPT_FILENAME"])) {
+    header("Location: ../../login.php");
+    exit();
+}
+
 require_once '/var/secure/config.php';
 
 class AccessLogModel {

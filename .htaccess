@@ -1,17 +1,35 @@
-# 1. Disable directory listing
-Options -Indexes
+# ============================
+# Secure sensitive files/folders
+# ============================
 
-# 2. Enable rewriting
-RewriteEngine On
-
-# 3. Block sensitive folders from web access
-RedirectMatch 403 ^/kit214-a1-abirh0/(controllers|models|vendor|logs)/
-
-# 4. Block sensitive config files
-<FilesMatch "(config\.php|logger\.php|composer\.json|composer\.lock)">
+# Block direct access to composer files
+<FilesMatch "^(composer\.json|composer\.lock)$">
     Require all denied
 </FilesMatch>
 
-# 5. Force HTTPS (optional but recommended)
-RewriteCond %{HTTPS} !=on
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Block direct access to logger.php
+<Files "logger.php">
+    Require all denied
+</Files>
+
+# Block access to vendor directory
+RedirectMatch 403 ^/kit214-a1-abirh0/vendor/.*
+
+# ============================
+# Default behavior
+# ============================
+
+# Allow everything else
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /kit214-a1-abirh0/
+
+    # If file or directory exists, serve it
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Otherwise, let PHP handle routing (if needed)
+    # Example: send all other requests to index.php
+    # RewriteRule ^ index.php [L]
+</IfModule>

@@ -60,6 +60,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             } else {
                 $_SESSION["username"] = $username;
                 header("Location: home.php");
+                error_log("Redirecting user $username to home.php");
+
                 exit();
             }
         } else {
