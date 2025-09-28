@@ -55,9 +55,12 @@
 (https://imageio.forbes.com/specials-images/imageserve/643fd3e30a6cda5bb6213aab/0x0.jpg)
 
 ## Two-Factor Authentication Screenshot
-Below is a sample image (illustrative only, not an actual capture of my phone):
 
-![Authenticator Example]
+
+When enabling 2FA, the QR code can be scanned with Google Authenticator or Microsoft Authenticator.  
+Here is a screenshot of the entry as it appears in my Authenticator app:
+
+![Authenticator Entry](images/authenticator_app_home.jpg)
 
 ---
 
