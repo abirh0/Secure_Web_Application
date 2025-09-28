@@ -1,4 +1,3 @@
-
 <?php
 header("Content-Type: application/xml");
 $xml = new SimpleXMLElement('<logs/>');
