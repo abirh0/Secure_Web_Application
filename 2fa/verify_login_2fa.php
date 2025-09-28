@@ -66,10 +66,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         log_access($_SERVER['REQUEST_URI'], 1);
 
-        // Debugging (remove later)
-        echo "<pre>DEBUG SESSION after 2FA success:\n";
-        print_r($_SESSION);
-        echo "</pre>";
 
         // Success popup + redirect
         ?>
