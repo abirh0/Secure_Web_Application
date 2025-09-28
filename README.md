@@ -52,6 +52,7 @@
 
 ---
 ## logo
+(images/logo.jpg)
 (https://imageio.forbes.com/specials-images/imageserve/643fd3e30a6cda5bb6213aab/0x0.jpg)
 
 ## Two-Factor Authentication Screenshot
@@ -62,7 +63,7 @@ Here is a screenshot of the entry as it appears in my Authenticator app:
 
 ![Authenticator Entry](images/authenticator_app_home.jpg)
 
----
+--- 
 
 ## References
 - [Markdown Guide](https://www.markdownguide.org/basic-syntax/) – Markdown syntax.
